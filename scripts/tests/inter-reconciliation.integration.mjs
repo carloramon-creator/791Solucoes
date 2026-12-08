@@ -9,6 +9,7 @@ import {
 const { PGlite } = await import(process.env.PGLITE_MODULE || '@electric-sql/pglite');
 const migration = await readFile('supabase/migrations/20261030140000_inter_reconciliation.sql', 'utf8');
 const transferMirrorMigration = await readFile('supabase/migrations/20261117100000_bank_inter_cora_transfer_mirror.sql', 'utf8');
+const candidateMatchingMigration = await readFile('supabase/migrations/20261208180500_bank_inter_candidate_matching_and_transfer_priority.sql', 'utf8');
 
 async function setup(t) {
   const db = new PGlite();
@@ -21,6 +22,7 @@ async function setup(t) {
     [account, otherAccount, '00000000-0000-4000-8000-000000000003'],
   );
   await db.exec(transferMirrorMigration);
+  await db.exec(candidateMatchingMigration);
   return db;
 }
 
@@ -173,13 +175,55 @@ test('rejects internal transfers when the Cora destination is ambiguous', async 
   assert.equal(Number((await db.query('select count(*) as count from public.system_finance_records')).rows[0].count), 0);
 });
 
+test('does not block internal transfers or match stale records far apart in date', async (t) => {
+  const db = await setup(t);
+  await db.query(
+    `insert into public.system_finance_records
+       (id, type, value, description, status, bank_account_id, metadata, created_at)
+     values
+       ($1, 'expense', 1000, 'Vuon - Dívidas Ramon', 'pending', null, '{}', '2026-07-20'),
+       ($2, 'expense', 1000, 'Ouse - Dívidas Ramon', 'pending', null, '{}', '2026-12-05')`,
+    [paidRecord, pendingRecord],
+  );
+
+  assert.deepEqual(await importBatch(db, [
+    tx('cora-transfer-with-same-value', -1000, {
+      tx_date: '2026-12-05',
+      description: 'Pix enviado - 791 Solucoes Empresariais Ltda',
+      counterparty: '791 Solucoes Empresariais Ltda',
+    }),
+  ]), {
+    imported: 1, pending_review: 0, auto_classified: 0, existing: 0, rule_counts: {},
+  });
+
+  const bankTx = await transaction(db, 'cora-transfer-with-same-value');
+  assert.equal(bankTx.status, 'classificado');
+  const mirror = (await db.query(
+    "select * from public.system_finance_records where metadata->>'source' = 'bank_transfer_mirror'",
+  )).rows[0];
+  assert.ok(mirror);
+  assert.equal(Number(mirror.value), 1000);
+  assert.equal(mirror.category, 'Transferência entre contas');
+
+  await db.query(
+    "insert into public.system_finance_records (id, type, value, description, status, bank_account_id, metadata, created_at) values ($1, 'expense', 350, 'Conta antiga', 'pending', null, '{}', '2026-07-20')",
+    [cardRecord],
+  );
+  assert.deepEqual(await importBatch(db, [
+    tx('non-transfer-new-date', -350, { tx_date: '2026-12-05' }),
+  ]), {
+    imported: 1, pending_review: 0, auto_classified: 0, existing: 0, rule_counts: {},
+  });
+  assert.equal((await transaction(db, 'non-transfer-new-date')).status, 'a_classificar');
+});
+
 test('holds all matching paid, pending, card and unassigned records without changing the balance', async (t) => {
   const db = await setup(t);
   await db.query(
     `insert into public.system_finance_records
        (id, type, value, description, status, bank_account_id, metadata, created_at)
      values
-       ($1, 'revenue', 50, 'Pago antigo', 'paid', $4, '{}', '2025-01-01'),
+       ($1, 'revenue', 50, 'Pago antigo', 'paid', $4, '{}', '2026-10-25'),
        ($2, 'revenue', 50, 'Pendente sem conta', 'pending', null, '{}', '2026-10-30'),
        ($3, 'revenue', 50, 'Cartão', 'paid', $4, '{"card_id":"card-1"}', '2026-10-29')`,
     [paidRecord, pendingRecord, cardRecord, account],

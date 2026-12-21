@@ -84,8 +84,10 @@ export class AsaasClient {
 
         this.client = axios.create({
             baseURL: this.baseURL,
+            timeout: 20_000,
             headers: {
                 'Content-Type': 'application/json',
+                'User-Agent': '791Holding/1.0',
                 'access_token': config.apiKey,
             },
         });

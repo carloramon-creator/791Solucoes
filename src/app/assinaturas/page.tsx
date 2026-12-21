@@ -622,18 +622,31 @@ export default function AssinaturasPage() {
     if (!tenantToDelete) return;
 
     let cancelled = false;
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 35_000);
+
     const loadPreview = async () => {
       try {
         const query = new URLSearchParams({ vidracariaId: tenantToDelete.id });
-        const response = await holdingAuthFetch(`/api/admin/vidracarias/purge?${query.toString()}`);
+        const response = await holdingAuthFetch(`/api/admin/vidracarias/purge?${query.toString()}`, {
+          signal: controller.signal,
+        });
         const payload = await response.json();
         if (!response.ok) throw new Error(payload?.error || payload?.reason || 'Falha ao verificar a elegibilidade do tenant.');
         if (!cancelled) setDeletePreview(payload as TenantPurgePreview);
       } catch (error: unknown) {
         if (!cancelled) {
-          setDeletePreviewError(error instanceof Error ? error.message : 'Falha ao verificar a elegibilidade do tenant.');
+          const isAbort = error instanceof DOMException && error.name === 'AbortError';
+          setDeletePreviewError(
+            isAbort
+              ? 'Tempo limite excedido ao verificar o tenant (consulta ao Asaas/banco demorou demais). Tente novamente.'
+              : error instanceof Error
+                ? error.message
+                : 'Falha ao verificar a elegibilidade do tenant.'
+          );
         }
       } finally {
+        window.clearTimeout(timeoutId);
         if (!cancelled) setIsLoadingDeletePreview(false);
       }
     };
@@ -641,6 +654,8 @@ export default function AssinaturasPage() {
     void loadPreview();
     return () => {
       cancelled = true;
+      window.clearTimeout(timeoutId);
+      controller.abort();
     };
   }, [tenantToDelete]);
 

@@ -107,7 +107,11 @@ const asaasIdOf = (metadata: Metadata) => {
  * Todas as faturas do tenant: notas emitidas, lançamentos da holding e cobranças do Asaas
  * (mensalidades ainda não pagas existem só no Asaas).
  */
-export async function loadTenantInvoices(tenantId: string, tenant?: { cnpj?: string | null; email?: string | null } | null) {
+export async function loadTenantInvoices(
+  tenantId: string,
+  tenant?: { cnpj?: string | null; email?: string | null } | null,
+  options?: { asaas?: AsaasClient | null; customerIds?: string[] }
+) {
   const warnings: string[] = [];
   const [invoicesResult, recordsResult] = await Promise.all([
     supabaseServer.from('system_invoices').select('*').eq('metadata->>vidracaria_id', tenantId).order('created_at', { ascending: false }),
@@ -178,9 +182,9 @@ export async function loadTenantInvoices(tenantId: string, tenant?: { cnpj?: str
   let asaasItems: TenantInvoice[] = [];
   if (tenant && (tenant.cnpj || tenant.email)) {
     try {
-      const asaas = await getAsaasClient();
+      const asaas = options?.asaas !== undefined ? options.asaas : await getAsaasClient();
       if (asaas) {
-        const customers = await findTenantAsaasCustomers(asaas, tenant);
+        const customers = options?.customerIds ?? await findTenantAsaasCustomers(asaas, tenant);
         const payments = await listTenantAsaasPayments(asaas, customers, tenantId);
         asaasItems = payments
           .filter((p) => !knownPaymentIds.has(String(p.id)))

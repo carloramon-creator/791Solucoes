@@ -195,8 +195,21 @@ async function evaluatePurgeEligibility(vidracariaId: string): Promise<PurgeEval
     };
   }
 
-  const customers = await findTenantAsaasCustomers(asaas, tenant);
-  const subscriptions = await listTenantAsaasSubscriptions(asaas, customers, vidracariaId);
+  let customers: string[];
+  let subscriptions: unknown[];
+  try {
+    customers = await findTenantAsaasCustomers(asaas, tenant);
+    subscriptions = await listTenantAsaasSubscriptions(asaas, customers, vidracariaId);
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'erro desconhecido';
+    return {
+      eligible: false,
+      reason: `Não foi possível verificar assinaturas no Asaas (${message}). A exclusão foi bloqueada.`,
+      tenant,
+      glass,
+      canceledFinanceRecordIds: [],
+    };
+  }
   if (subscriptions.length > 0) {
     return {
       eligible: false,
@@ -207,7 +220,10 @@ async function evaluatePurgeEligibility(vidracariaId: string): Promise<PurgeEval
     };
   }
 
-  const { invoices, warnings } = await loadTenantInvoices(vidracariaId, tenant);
+  const { invoices, warnings } = await loadTenantInvoices(vidracariaId, tenant, {
+    asaas,
+    customerIds: customers,
+  });
   if (warnings.length > 0) {
     return {
       eligible: false,

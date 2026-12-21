@@ -57,6 +57,7 @@ export default function PlanosGlassPage() {
 
   const [limits, setLimits] = useState({
     usersIncluded: '',
+    baseUsersIncluded: '',
     extraUserPrice: '',
     wppDevices: '',
     extraDevicePrice: '',
@@ -74,6 +75,8 @@ export default function PlanosGlassPage() {
     iaBalancetePeriodo: '',
     autentiqueDocsIncluded: '',
     autentiqueExtraDocPrice: '',
+    baseSignDocsIncluded: '',
+    baseSignExtraDocPrice: '',
     trialDias: ''
   });
   const [loadedLimits, setLoadedLimits] = useState<{
@@ -106,7 +109,7 @@ export default function PlanosGlassPage() {
     const autentiquePrice = rawAutentiquePrice === '' ? null : parseCurrency(rawAutentiquePrice);
     if (autentiqueQuota !== null && (!Number.isSafeInteger(autentiqueQuota) || autentiqueQuota < 0)) {
       setSaving(false);
-      alert('A franquia Autentique deve ser um número inteiro igual ou maior que zero.');
+      alert('A franquia de assinaturas 791 Sign deve ser um número inteiro igual ou maior que zero.');
       return;
     }
     if (autentiquePrice !== null && (!Number.isFinite(autentiquePrice) || autentiquePrice < 0)) {
@@ -114,7 +117,24 @@ export default function PlanosGlassPage() {
       alert('O valor por documento excedente deve ser igual ou maior que zero.');
       return;
     }
+    const rawBaseSignQuota = limits.baseSignDocsIncluded.trim();
+    const rawBaseSignPrice = limits.baseSignExtraDocPrice.trim();
+    const baseSignQuota = isMini || rawBaseSignQuota === '' ? null : Number(rawBaseSignQuota);
+    const baseSignPrice = isMini || rawBaseSignPrice === '' ? null : parseCurrency(rawBaseSignPrice);
+    if (baseSignQuota !== null && (!Number.isSafeInteger(baseSignQuota) || baseSignQuota < 0)) {
+      setSaving(false);
+      alert('A franquia de assinaturas do Plano Base deve ser um número inteiro igual ou maior que zero.');
+      return;
+    }
+    if (baseSignPrice !== null && (!Number.isFinite(baseSignPrice) || baseSignPrice < 0)) {
+      setSaving(false);
+      alert('O valor por assinatura excedente no Plano Base deve ser igual ou maior que zero.');
+      return;
+    }
     const nextUsersIncluded = Number(limits.usersIncluded || 0);
+    const nextBaseUsersIncluded = isMini || limits.baseUsersIncluded.trim() === ''
+      ? null
+      : Math.max(1, Math.trunc(Number(limits.baseUsersIncluded) || 0));
     const nextWppDevices = Number(limits.wppDevices || 0);
     const nextWppMessages = Number(limits.wppMessages || 0);
     const nextIaLimits = {
@@ -139,6 +159,7 @@ export default function PlanosGlassPage() {
       system_limits: {
         ...limits,
         usersIncluded: nextUsersIncluded,
+        baseUsersIncluded: nextBaseUsersIncluded,
         wppDevices: nextWppDevices,
         wppMessages: nextWppMessages,
         extraUserPrice: parseCurrency(limits.extraUserPrice),
@@ -150,6 +171,8 @@ export default function PlanosGlassPage() {
         extraMktMessagePrice: parseCurrency(limits.extraMktMessagePrice),
         autentiqueDocsIncluded: autentiqueQuota,
         autentiqueExtraDocPrice: autentiquePrice,
+        baseSignDocsIncluded: baseSignQuota,
+        baseSignExtraDocPrice: baseSignPrice,
         trialDias: nextTrialDias,
         ...nextIaLimits,
       },
@@ -297,6 +320,7 @@ export default function PlanosGlassPage() {
 
           setLimits({
             usersIncluded: String(usersIncluded || ''),
+            baseUsersIncluded: sl.baseUsersIncluded == null ? '' : String(sl.baseUsersIncluded),
             extraUserPrice: formatCurrency(String(Math.round(Number(sl.extraUserPrice || 0) * 100))),
             wppDevices: String(wppDevices || ''),
             extraDevicePrice: formatCurrency(String(Math.round(Number(sl.extraDevicePrice || 0) * 100))),
@@ -316,6 +340,10 @@ export default function PlanosGlassPage() {
             autentiqueExtraDocPrice: sl.autentiqueExtraDocPrice == null
               ? ''
               : formatCurrency(String(Math.round(Number(sl.autentiqueExtraDocPrice) * 100))),
+            baseSignDocsIncluded: sl.baseSignDocsIncluded == null ? '' : String(sl.baseSignDocsIncluded),
+            baseSignExtraDocPrice: sl.baseSignExtraDocPrice == null
+              ? ''
+              : formatCurrency(String(Math.round(Number(sl.baseSignExtraDocPrice) * 100))),
             trialDias: sl.trialDias == null ? '' : String(sl.trialDias)
           });
         }
@@ -550,30 +578,54 @@ export default function PlanosGlassPage() {
             <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-200">
               <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wide">Limite de Usuários do Sistema</h2>
             </div>
-            <div className="p-6 flex flex-col sm:flex-row gap-4">
-              <div className="flex-1">
-                <label className="block text-[12px] font-semibold text-slate-700 mb-1.5 uppercase tracking-tight">Limite de usuários (Incluso)</label>
-                <input
-                  type="number" 
-                  placeholder="Ex: 5"
-                  value={limits.usersIncluded}
-                  onChange={(e) => setLimits(prev => ({ ...prev, usersIncluded: e.target.value }))}
-                  className="w-full bg-white border border-slate-300 text-slate-900 text-sm font-bold rounded-md px-3 h-[44px] focus:outline-none focus:ring-2 focus:ring-[#3b597b]/20 focus:border-[#3b597b] transition-all"
-                />
-              </div>
-              <div className="flex-1">
-                <label className="block text-[12px] font-semibold text-slate-700 mb-1.5 uppercase tracking-tight">Valor por usuário adicional (R$)</label>
-                <div className="relative">
-                  <span className="absolute left-3 top-2.5 text-slate-400 font-bold text-xs">R$</span>
-                  <input 
-                    type="text" 
-                    placeholder="0,00"
-                    value={limits.extraUserPrice}
-                    onChange={(e) => setLimits(prev => ({ ...prev, extraUserPrice: formatCurrency(e.target.value) }))}
-                    className="w-full bg-white border border-slate-300 text-slate-900 text-sm font-bold rounded-md pl-9 pr-3 h-[44px] focus:outline-none focus:ring-2 focus:ring-[#3b597b]/20 focus:border-[#3b597b] transition-all"
+            <div className="p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row gap-4">
+                <div className="flex-1">
+                  <label className="block text-[12px] font-semibold text-slate-700 mb-1.5 uppercase tracking-tight">
+                    {isMini ? 'Limite de usuários (Incluso)' : 'Limite com 1+ combos (Incluso)'}
+                  </label>
+                  <input
+                    type="number" 
+                    placeholder="Ex: 10"
+                    value={limits.usersIncluded}
+                    onChange={(e) => setLimits(prev => ({ ...prev, usersIncluded: e.target.value }))}
+                    className="w-full bg-white border border-slate-300 text-slate-900 text-sm font-bold rounded-md px-3 h-[44px] focus:outline-none focus:ring-2 focus:ring-[#3b597b]/20 focus:border-[#3b597b] transition-all"
                   />
                 </div>
+                <div className="flex-1">
+                  <label className="block text-[12px] font-semibold text-slate-700 mb-1.5 uppercase tracking-tight">Valor por usuário adicional (R$)</label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2.5 text-slate-400 font-bold text-xs">R$</span>
+                    <input 
+                      type="text" 
+                      placeholder="0,00"
+                      value={limits.extraUserPrice}
+                      onChange={(e) => setLimits(prev => ({ ...prev, extraUserPrice: formatCurrency(e.target.value) }))}
+                      className="w-full bg-white border border-slate-300 text-slate-900 text-sm font-bold rounded-md pl-9 pr-3 h-[44px] focus:outline-none focus:ring-2 focus:ring-[#3b597b]/20 focus:border-[#3b597b] transition-all"
+                    />
+                  </div>
+                </div>
               </div>
+              {!isMini && (
+                <div className="pt-4 border-t border-slate-100">
+                  <label className="block text-[12px] font-semibold text-slate-700 mb-1.5 uppercase tracking-tight">
+                    Usuários no Plano Base (sem combos)
+                  </label>
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                    <input
+                      type="number"
+                      min={1}
+                      placeholder="Ex: 2"
+                      value={limits.baseUsersIncluded}
+                      onChange={(e) => setLimits(prev => ({ ...prev, baseUsersIncluded: e.target.value }))}
+                      className="w-full sm:w-32 bg-white border border-slate-300 text-slate-900 text-sm font-bold rounded-md px-3 h-[44px] focus:outline-none focus:ring-2 focus:ring-[#3b597b]/20 focus:border-[#3b597b] transition-all"
+                    />
+                    <p className="text-[11px] font-medium text-slate-500">
+                      Aplicado quando o cliente contrata apenas o Plano Base (sem combos). Ao selecionar 1 ou mais combos, libera automaticamente o limite completo acima.
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -774,42 +826,83 @@ export default function PlanosGlassPage() {
 
           </div>
         </div>
-        {/* Box 5.1: Assinaturas digitais */}
+        {/* Box 5.1: Assinaturas digitais (791 Sign) */}
         <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
           <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-200">
-            <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wide">Assinaturas digitais (Autentique)</h2>
+            <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wide">Assinaturas digitais (791 Sign)</h2>
             <p className="mt-1 text-[11px] font-medium text-slate-500">
-              Franquia mensal e excedente por documento efetivamente criado na conta Autentique central.
+              {isMini
+                ? 'Franquia mensal e excedente por documento assinado no 791 Sign. Deixe vazio ou 0 para assinatura ilimitada sem cobrança.'
+                : 'Com 1 ou mais combos ativos, usa a franquia do Prime abaixo (vazio = ilimitada). No Plano Base sem combos, usa o limite específico do Plano Base.'}
             </p>
           </div>
-          <div className="grid gap-4 p-6 sm:grid-cols-2">
-            <div>
-              <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-tight text-slate-700">Documentos incluídos por mês</label>
-              <input
-                type="number"
-                min={0}
-                step={1}
-                placeholder="Ex.: 10"
-                value={limits.autentiqueDocsIncluded}
-                onChange={(event) => setLimits((prev) => ({ ...prev, autentiqueDocsIncluded: event.target.value }))}
-                className="h-[44px] w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-bold text-slate-900 focus:border-[#3b597b] focus:outline-none focus:ring-2 focus:ring-[#3b597b]/20"
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-tight text-slate-700">Valor por documento excedente (R$)</label>
-              <div className="relative">
-                <span className="absolute left-3 top-3 text-xs font-bold text-slate-400">R$</span>
+          <div className="space-y-5 p-6">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-tight text-slate-700">
+                  {isMini ? 'Documentos incluídos por mês' : 'Documentos/mês com 1+ combos (vazio = ilimitado)'}
+                </label>
                 <input
-                  type="text"
-                  placeholder="0,00"
-                  value={limits.autentiqueExtraDocPrice}
-                  onChange={(event) => setLimits((prev) => ({ ...prev, autentiqueExtraDocPrice: formatCurrency(event.target.value) }))}
-                  className="h-[44px] w-full rounded-md border border-slate-300 bg-white pl-9 pr-3 text-sm font-bold text-slate-900 focus:border-[#3b597b] focus:outline-none focus:ring-2 focus:ring-[#3b597b]/20"
+                  type="number"
+                  min={0}
+                  step={1}
+                  placeholder={isMini ? 'Ex.: 10' : 'Vazio = ilimitado'}
+                  value={limits.autentiqueDocsIncluded}
+                  onChange={(event) => setLimits((prev) => ({ ...prev, autentiqueDocsIncluded: event.target.value }))}
+                  className="h-[44px] w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-bold text-slate-900 focus:border-[#3b597b] focus:outline-none focus:ring-2 focus:ring-[#3b597b]/20"
                 />
               </div>
+              <div>
+                <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-tight text-slate-700">Valor por documento excedente (R$)</label>
+                <div className="relative">
+                  <span className="absolute left-3 top-3 text-xs font-bold text-slate-400">R$</span>
+                  <input
+                    type="text"
+                    placeholder="0,00"
+                    value={limits.autentiqueExtraDocPrice}
+                    onChange={(event) => setLimits((prev) => ({ ...prev, autentiqueExtraDocPrice: formatCurrency(event.target.value) }))}
+                    className="h-[44px] w-full rounded-md border border-slate-300 bg-white pl-9 pr-3 text-sm font-bold text-slate-900 focus:border-[#3b597b] focus:outline-none focus:ring-2 focus:ring-[#3b597b]/20"
+                  />
+                </div>
+              </div>
             </div>
-            <p className="text-[11px] font-medium text-slate-500 sm:col-span-2">
-              A configuração é aplicada automaticamente aos tenants vinculados a este plano. Deixe os campos vazios para indicar que a franquia ainda não foi configurada.
+
+            {!isMini && (
+              <div className="grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-tight text-slate-700">
+                    Documentos/mês no Plano Base (sem combos)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    step={1}
+                    placeholder="Ex.: 10"
+                    value={limits.baseSignDocsIncluded}
+                    onChange={(event) => setLimits((prev) => ({ ...prev, baseSignDocsIncluded: event.target.value }))}
+                    className="h-[44px] w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-bold text-slate-900 focus:border-[#3b597b] focus:outline-none focus:ring-2 focus:ring-[#3b597b]/20"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-tight text-slate-700">
+                    Excedente no Plano Base (R$)
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-3 text-xs font-bold text-slate-400">R$</span>
+                    <input
+                      type="text"
+                      placeholder="1,00"
+                      value={limits.baseSignExtraDocPrice}
+                      onChange={(event) => setLimits((prev) => ({ ...prev, baseSignExtraDocPrice: formatCurrency(event.target.value) }))}
+                      className="h-[44px] w-full rounded-md border border-slate-300 bg-white pl-9 pr-3 text-sm font-bold text-slate-900 focus:border-[#3b597b] focus:outline-none focus:ring-2 focus:ring-[#3b597b]/20"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <p className="text-[11px] font-medium text-slate-500">
+              A configuração é aplicada automaticamente aos tenants vinculados a este plano.
             </p>
           </div>
         </div>

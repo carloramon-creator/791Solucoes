@@ -726,9 +726,25 @@ export async function GET(req: Request) {
         accepted: new Set<string>(),
         deliveryFailed: new Set<string>(),
       };
+      const optionalComboSlugs = new Set([
+        'financeiro', 'contas-pagar', 'contas-receber', 'fluxo-caixa', 'agendamentos', 'bancos', 'lancamentos',
+        'contas-correntes', 'balancete', 'comissoes-a-pagar', 'conciliacao', 'dre', 'plano-contas',
+        'producao', 'ordens-servico', 'relatorios', 'etapas-producao', 'estoque',
+        'comunicacao', 'chat', 'crm',
+        'rh',
+        'fiscal', 'notas-fiscais', 'notas-fiscais-configuracoes', 'nf-lista', 'aliquotas',
+      ]);
+      const tenantModulos = Array.isArray(tenant.modulos_ativos) ? tenant.modulos_ativos.map(String) : [];
+      const isPrimeBaseOnly = tenant.plano_codigo !== 'mini' && !tenantModulos.some((slug: string) => optionalComboSlugs.has(slug));
       const tenantPlanLimits = tenant.plano_codigo === 'mini' ? miniSystemLimits : systemLimits;
-      const autentiqueFranquia = toOptionalNonNegative(tenantPlanLimits.autentiqueDocsIncluded, true);
-      const autentiquePreco = toOptionalNonNegative(tenantPlanLimits.autentiqueExtraDocPrice);
+      const useBaseSignLimit = isPrimeBaseOnly && tenantPlanLimits.baseSignDocsIncluded != null && tenantPlanLimits.baseSignDocsIncluded !== '';
+      const autentiqueFranquia = toOptionalNonNegative(
+        useBaseSignLimit ? tenantPlanLimits.baseSignDocsIncluded : tenantPlanLimits.autentiqueDocsIncluded,
+        true,
+      );
+      const autentiquePreco = toOptionalNonNegative(
+        useBaseSignLimit ? tenantPlanLimits.baseSignExtraDocPrice : tenantPlanLimits.autentiqueExtraDocPrice,
+      );
       const extraAutentiqueDocuments = autentiqueFranquia === null
         ? null
         : Array.from(autentiqueUsage.byMonth.values()).reduce(

@@ -747,7 +747,7 @@ export async function scheduleMonthlyOverageChargeForTenant({
   ] = await Promise.all([
     glassSupabase
       .from('vidracarias')
-      .select('id, nome, email, cnpj, plano_codigo, limite_usuarios, limite_usuarios_whats, limite_mensagens_whatsapp, limite_mensagens_marketing, valor_msg_whatsapp_excedente, valor_msg_marketing_excedente')
+      .select('id, nome, email, cnpj, plano_codigo, modulos_ativos, limite_usuarios, limite_usuarios_whats, limite_mensagens_whatsapp, limite_mensagens_marketing, valor_msg_whatsapp_excedente, valor_msg_marketing_excedente')
       .eq('id', tenantId)
       .single(),
     holdingSupabase
@@ -802,8 +802,19 @@ export async function scheduleMonthlyOverageChargeForTenant({
     throw new Error('Não foi possível apurar o consumo Autentique da vidraçaria.');
   }
   const autentiqueUso = Number(autentiqueCount);
-  const rawFranquia = autentiqueLimits.autentiqueDocsIncluded;
-  const rawPreco = autentiqueLimits.autentiqueExtraDocPrice;
+  const optionalComboSlugs = new Set([
+    'financeiro', 'contas-pagar', 'contas-receber', 'fluxo-caixa', 'agendamentos', 'bancos', 'lancamentos',
+    'contas-correntes', 'balancete', 'comissoes-a-pagar', 'conciliacao', 'dre', 'plano-contas',
+    'producao', 'ordens-servico', 'relatorios', 'etapas-producao', 'estoque',
+    'comunicacao', 'chat', 'crm',
+    'rh',
+    'fiscal', 'notas-fiscais', 'notas-fiscais-configuracoes', 'nf-lista', 'aliquotas',
+  ]);
+  const tenantModulos = Array.isArray((tenant as any)?.modulos_ativos) ? (tenant as any).modulos_ativos.map(String) : [];
+  const isPrimeBaseOnly = tenant?.plano_codigo !== 'mini' && !tenantModulos.some((slug: string) => optionalComboSlugs.has(slug));
+  const useBaseSignLimit = isPrimeBaseOnly && autentiqueLimits.baseSignDocsIncluded != null && autentiqueLimits.baseSignDocsIncluded !== '';
+  const rawFranquia = useBaseSignLimit ? autentiqueLimits.baseSignDocsIncluded : autentiqueLimits.autentiqueDocsIncluded;
+  const rawPreco = useBaseSignLimit ? autentiqueLimits.baseSignExtraDocPrice : autentiqueLimits.autentiqueExtraDocPrice;
   const franquia = rawFranquia === null || rawFranquia === undefined || rawFranquia === '' ? null : Number(rawFranquia);
   const preco = rawPreco === null || rawPreco === undefined || rawPreco === '' ? null : Number(rawPreco);
   const autentiqueConfigurado = franquia !== null && Number.isSafeInteger(franquia) && franquia >= 0

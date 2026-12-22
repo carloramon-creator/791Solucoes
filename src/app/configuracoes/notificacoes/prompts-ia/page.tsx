@@ -66,6 +66,7 @@ const SUGGESTED_USAGES = [
   'compras.fornecedor',
   'compras.cotacao',
   'crm.risco-cliente',
+  'whatsapp.atendente',
 ];
 
 export default function PromptsIaPage() {

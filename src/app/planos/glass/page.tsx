@@ -973,7 +973,7 @@ export default function PlanosGlassPage() {
             </div>
             <div>
               <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-tight text-slate-700">
-                Franquia mensal (atendimentos IA)
+                Franquia mensal (interações/respostas IA)
               </label>
               <input
                 type="number"
@@ -984,6 +984,9 @@ export default function PlanosGlassPage() {
                 onChange={(event) => setLimits((prev) => ({ ...prev, whatsappIaIncludedInteractions: event.target.value }))}
                 className="h-[44px] w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-bold text-slate-900 focus:border-[#3b597b] focus:outline-none focus:ring-2 focus:ring-[#3b597b]/20"
               />
+              <p className="mt-1 text-[11px] text-slate-500">
+                1 interação = 1 resposta completa da IA (não conta por janela 24h nem por balão isolado). 500 interações ≈ 100 a 150 clientes qualificados/mês.
+              </p>
             </div>
             <div>
               <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-tight text-slate-700">

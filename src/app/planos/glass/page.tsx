@@ -77,8 +77,20 @@ export default function PlanosGlassPage() {
     autentiqueExtraDocPrice: '',
     baseSignDocsIncluded: '',
     baseSignExtraDocPrice: '',
+    whatsappIaMonthlyPrice: '',
+    whatsappIaIncludedInteractions: '',
+    whatsappIaExtraInteractionPrice: '',
     trialDias: ''
   });
+  const [iaTenants, setIaTenants] = useState<Array<{
+    id: string;
+    nome_fantasia: string | null;
+    cnpj: string | null;
+    status_assinatura: string | null;
+    whatsapp_ia_ativo: boolean;
+    whatsapp_ia_limite_mensal: number;
+  }>>([]);
+  const [savingIaTenantId, setSavingIaTenantId] = useState<string | null>(null);
   const [loadedLimits, setLoadedLimits] = useState<{
     usersIncluded: number;
     wppDevices: number;
@@ -173,6 +185,9 @@ export default function PlanosGlassPage() {
         autentiqueExtraDocPrice: autentiquePrice,
         baseSignDocsIncluded: baseSignQuota,
         baseSignExtraDocPrice: baseSignPrice,
+        whatsappIaMonthlyPrice: limits.whatsappIaMonthlyPrice.trim() === '' ? null : parseCurrency(limits.whatsappIaMonthlyPrice),
+        whatsappIaIncludedInteractions: limits.whatsappIaIncludedInteractions.trim() === '' ? null : Math.max(0, Math.trunc(Number(limits.whatsappIaIncludedInteractions) || 0)),
+        whatsappIaExtraInteractionPrice: limits.whatsappIaExtraInteractionPrice.trim() === '' ? null : parseCurrency(limits.whatsappIaExtraInteractionPrice),
         trialDias: nextTrialDias,
         ...nextIaLimits,
       },
@@ -344,6 +359,15 @@ export default function PlanosGlassPage() {
             baseSignExtraDocPrice: sl.baseSignExtraDocPrice == null
               ? ''
               : formatCurrency(String(Math.round(Number(sl.baseSignExtraDocPrice) * 100))),
+            whatsappIaMonthlyPrice: sl.whatsappIaMonthlyPrice == null
+              ? '197,00'
+              : formatCurrency(String(Math.round(Number(sl.whatsappIaMonthlyPrice) * 100))),
+            whatsappIaIncludedInteractions: sl.whatsappIaIncludedInteractions == null
+              ? '500'
+              : String(sl.whatsappIaIncludedInteractions),
+            whatsappIaExtraInteractionPrice: sl.whatsappIaExtraInteractionPrice == null
+              ? '0,35'
+              : formatCurrency(String(Math.round(Number(sl.whatsappIaExtraInteractionPrice) * 100))),
             trialDias: sl.trialDias == null ? '' : String(sl.trialDias)
           });
         }
@@ -351,6 +375,14 @@ export default function PlanosGlassPage() {
         // Carregar módulos do Glass para o seletor
         const { data: mData } = await supabaseGlass.from('modules').select('*').order('ordem');
         if (mData) setModules(mData);
+
+        // Carregar tenants do Glass para gestão do add-on Atendente IA WhatsApp
+        fetch('/api/admin/glass-whatsapp-ia')
+          .then((r) => r.ok ? r.json() : null)
+          .then((payload) => {
+            if (Array.isArray(payload?.tenants)) setIaTenants(payload.tenants);
+          })
+          .catch(() => {});
       } catch (err: any) {
         console.error('Erro ao carregar dados:', err.message);
         setErrorMsg(`Erro ao carregar: ${err.message}`);
@@ -905,6 +937,139 @@ export default function PlanosGlassPage() {
               A configuração é aplicada automaticamente aos tenants vinculados a este plano.
             </p>
           </div>
+        </div>
+
+        {/* Add-on: Atendente IA no WhatsApp */}
+        <div className="rounded-xl border border-emerald-200 bg-white p-6 shadow-sm">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div>
+              <h3 className="text-[13px] font-black uppercase tracking-wider text-[#0f172a]">
+                🤖 Atendente IA no WhatsApp (Serviço Adicional)
+              </h3>
+              <p className="mt-1 text-xs font-medium text-slate-500">
+                Serviço comercializado separadamente para vidraçarias que possuem o WhatsApp Oficial ativo.
+              </p>
+            </div>
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-emerald-700 border border-emerald-200">
+              Add-on opcional
+            </span>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-tight text-slate-700">
+                Mensalidade do Add-on (R$)
+              </label>
+              <div className="relative">
+                <span className="absolute left-3 top-3 text-xs font-bold text-slate-400">R$</span>
+                <input
+                  type="text"
+                  placeholder="197,00"
+                  value={limits.whatsappIaMonthlyPrice}
+                  onChange={(event) => setLimits((prev) => ({ ...prev, whatsappIaMonthlyPrice: formatCurrency(event.target.value) }))}
+                  className="h-[44px] w-full rounded-md border border-slate-300 bg-white pl-9 pr-3 text-sm font-bold text-slate-900 focus:border-[#3b597b] focus:outline-none focus:ring-2 focus:ring-[#3b597b]/20"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-tight text-slate-700">
+                Franquia mensal (atendimentos IA)
+              </label>
+              <input
+                type="number"
+                min={0}
+                step={50}
+                placeholder="500"
+                value={limits.whatsappIaIncludedInteractions}
+                onChange={(event) => setLimits((prev) => ({ ...prev, whatsappIaIncludedInteractions: event.target.value }))}
+                className="h-[44px] w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-bold text-slate-900 focus:border-[#3b597b] focus:outline-none focus:ring-2 focus:ring-[#3b597b]/20"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-tight text-slate-700">
+                Excedente por atendimento (R$)
+              </label>
+              <div className="relative">
+                <span className="absolute left-3 top-3 text-xs font-bold text-slate-400">R$</span>
+                <input
+                  type="text"
+                  placeholder="0,35"
+                  value={limits.whatsappIaExtraInteractionPrice}
+                  onChange={(event) => setLimits((prev) => ({ ...prev, whatsappIaExtraInteractionPrice: formatCurrency(event.target.value) }))}
+                  className="h-[44px] w-full rounded-md border border-slate-300 bg-white pl-9 pr-3 text-sm font-bold text-slate-900 focus:border-[#3b597b] focus:outline-none focus:ring-2 focus:ring-[#3b597b]/20"
+                />
+              </div>
+            </div>
+          </div>
+
+          {iaTenants.length > 0 && (
+            <div className="mt-6 border-t border-slate-100 pt-5">
+              <div className="mb-3 text-[11px] font-black uppercase tracking-wider text-slate-500">
+                Liberação por Vidraçaria (clique para ativar/desativar na hora)
+              </div>
+              <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+                {iaTenants.map((tenant) => (
+                  <div key={tenant.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
+                    <div className="min-w-[180px]">
+                      <div className="font-bold text-slate-800">{tenant.nome_fantasia || 'Sem nome'}</div>
+                      <div className="text-[11px] text-slate-400">{tenant.cnpj || '—'} · {tenant.status_assinatura || 'trial'}</div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+                        <span>Limite/mês:</span>
+                        <input
+                          type="number"
+                          min={0}
+                          step={50}
+                          value={tenant.whatsapp_ia_limite_mensal}
+                          onChange={(e) => {
+                            const val = Math.max(0, Math.trunc(Number(e.target.value) || 0));
+                            setIaTenants((prev) => prev.map((t) => t.id === tenant.id ? { ...t, whatsapp_ia_limite_mensal: val } : t));
+                          }}
+                          className="h-8 w-20 rounded border border-slate-300 px-2 text-xs font-bold text-slate-800"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        disabled={savingIaTenantId === tenant.id}
+                        onClick={async () => {
+                          const nextActive = !tenant.whatsapp_ia_ativo;
+                          setSavingIaTenantId(tenant.id);
+                          try {
+                            const res = await fetch('/api/admin/glass-whatsapp-ia', {
+                              method: 'PATCH',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({
+                                vidracariaId: tenant.id,
+                                whatsapp_ia_ativo: nextActive,
+                                whatsapp_ia_limite_mensal: tenant.whatsapp_ia_limite_mensal,
+                              }),
+                            });
+                            if (res.ok) {
+                              setIaTenants((prev) => prev.map((t) => t.id === tenant.id ? { ...t, whatsapp_ia_ativo: nextActive } : t));
+                            }
+                          } finally {
+                            setSavingIaTenantId(null);
+                          }
+                        }}
+                        className={`rounded-lg px-3 py-1.5 text-[11px] font-black uppercase tracking-wider transition-colors disabled:opacity-50 ${
+                          tenant.whatsapp_ia_ativo
+                            ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                      >
+                        {savingIaTenantId === tenant.id
+                          ? 'Salvando...'
+                          : tenant.whatsapp_ia_ativo
+                            ? '✓ Ativo'
+                            : 'Ativar'}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
    </div>

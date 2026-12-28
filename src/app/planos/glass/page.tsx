@@ -103,7 +103,7 @@ export default function PlanosGlassPage() {
 
   const BUNDLES = [
     { id: 'financeiro', name: 'Financeiro', items: ['Contas a Pagar', 'Contas a Receber', 'Fluxo de Caixa', 'Agendamentos', 'Bancos'] },
-    { id: 'producao', name: 'Produção & Engenharia', items: ['Ordens de Serviço', 'Gestão de Produção', 'Etapas de Produção', 'Relatórios', 'Engenharia de Sacadas'] },
+    { id: 'producao', name: 'Produção & Engenharia', items: ['Ordens de Serviço', 'Gestão de Produção', 'Etapas de Produção', 'Relatórios', 'Engenharia de Sacadas', 'Otimização 1D (Barras) e 2D (Chapas de Vidro)'] },
     { id: 'comunicacao', name: 'Comunicação', items: ['WhatsApp Business', 'CRM (Vendas)'] },
     { id: 'rh', name: 'Recursos Humanos (RH)', items: ['Colaboradores', 'Comissões'] },
     { id: 'fiscal', name: 'Notas Fiscais (NF-e)', items: ['NF-e', 'NFC-e'] },
@@ -564,6 +564,11 @@ export default function PlanosGlassPage() {
                 </span>
               ))}
             </div>
+            {isMini && (
+              <p className="mt-3 text-[11px] font-medium text-slate-500">
+                Otimização de chapas de vidro (2D) é exclusiva do plano 791 Prime (combo Produção) e não faz parte do Plano Mini.
+              </p>
+            )}
           </div>
         </div>
       </div>

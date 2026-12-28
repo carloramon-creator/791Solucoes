@@ -35,7 +35,7 @@ const BUNDLES_CONFIG = [
     icon: '📐',
     cor: 'emerald',
     preco: 390,
-    modulos: ['producao', 'ordens_servico', 'etapas-producao', 'relatorios', 'engenharia-sacadas'],
+    modulos: ['producao', 'chapas-2d', 'ordens_servico', 'etapas-producao', 'relatorios', 'engenharia-sacadas'],
     descricao: 'Gestão de fábrica + Engenharia de Sacadas com cálculo automático e sem erros.'
   },
   {
@@ -247,7 +247,12 @@ export default function ConfigureSubscriptionPage() {
     if (!vidracaria || !planConfig) return;
     setSaving(true);
     try {
-      const finalModules = [...(planConfig.included_modules || []), ...selectedOptionalIds];
+      let finalModules = Array.from(new Set([...(planConfig.included_modules || []), ...selectedOptionalIds]));
+      if (planoCodigo === 'mini') {
+        finalModules = finalModules.filter((slug) => slug !== 'chapas-2d');
+      } else if (finalModules.includes('producao') && !finalModules.includes('chapas-2d')) {
+        finalModules.push('chapas-2d');
+      }
       const baseIncluded = Number(planConfig.system_limits?.usersIncluded || 0);
       const wppIncluded = Number(planConfig.system_limits?.wppDevices || 0);
       

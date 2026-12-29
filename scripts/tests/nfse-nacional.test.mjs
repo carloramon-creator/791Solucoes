@@ -539,3 +539,69 @@ test('sincronização mantém cancelamento mesmo quando a consulta IPM não traz
   assert.match(resultado.erro, /não retornou o documento completo/);
   assert.equal(gravado.metadata.documento_oficial, undefined);
 });
+
+test('produção faz fallback automático de v1.01 para v1.02 em E1235 de versão e não repete outros erros', async () => {
+  const dpsProd = { ...dados, ambiente: 1, dataEmissao: '2026-12-29T16:00:00-03:00' };
+  const idDPS = xmlModule.default.generateDPS({ ...dpsProd, versao: '1.01' }).match(/Id="([^"]+)"/)[1];
+  const chaveAlfa = `${'4'.repeat(46)}IQ22`;
+  const envios = [];
+  const mod = load('src/services/nfse/providers/national.ts', {
+    axios: {
+      isAxiosError: e => e.isAxiosError === true,
+      post: async (_url, body) => {
+        const xml = gunzipSync(Buffer.from(body.dpsXmlGZipB64, 'base64')).toString('utf8');
+        envios.push(xml);
+        if (envios.length === 1) {
+          throw {
+            isAxiosError: true,
+            response: {
+              status: 400,
+              data: {
+                tipoAmbiente: 1,
+                idDPS,
+                erros: [{
+                  Codigo: 'E1235',
+                  Descricao: 'Falha no esquema XML do DF-e.',
+                  Complemento: "The 'versao' attribute is invalid - The value '1.01' is invalid according to its datatype 'http://www.sped.fazenda.gov.br/nfse:TVerNFSe'",
+                }],
+              },
+            },
+          };
+        }
+        const retorno = `<NFSe versao="1.02"><infNFSe Id="NFS${chaveAlfa}"><nNFSe>7</nNFSe><DPS versao="1.02"><infDPS Id="${idDPS}"><tpAmb>1</tpAmb><prest><CNPJ>${dados.prestador.cnpj}</CNPJ></prest></infDPS></DPS></infNFSe></NFSe>`;
+        return { data: { chaveAcesso: chaveAlfa, nfseXmlGZipB64: gzipSync(retorno).toString('base64') } };
+      },
+    },
+    '../signature-service': { __esModule: true, default: {
+      extractFromPfx: () => ({ privateKey: 'fake', certificate: 'fake' }), signXML: xml => xml,
+    } },
+  });
+  const ok = await mod.default.emit(dpsProd, 'fake', 'fake');
+  assert.equal(envios.length, 2);
+  assert.match(envios[0], /versao="1\.01"/);
+  assert.match(envios[1], /versao="1\.02"/);
+  assert.match(envios[1].replace(/>\s+</g, '><'), /<\/toma><indDest>0<\/indDest><serv>/);
+  assert.equal(ok.status, 'authorized');
+  assert.equal(ok.invoiceId, '7');
+  assert.equal(ok.accessLink, `https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=${chaveAlfa}`);
+
+  // Erro não relacionado à versão (E0014) não deve fazer retry automático
+  let tentativasNaoVersao = 0;
+  const modNaoRetry = load('src/services/nfse/providers/national.ts', {
+    axios: {
+      isAxiosError: e => e.isAxiosError === true,
+      post: async () => {
+        tentativasNaoVersao++;
+        throw {
+          isAxiosError: true,
+          response: { status: 400, data: { tipoAmbiente: 1, idDPS, erros: [{ Codigo: 'E0014', Descricao: 'DPS duplicada' }] } },
+        };
+      },
+    },
+    '../signature-service': { __esModule: true, default: {
+      extractFromPfx: () => ({ privateKey: 'fake', certificate: 'fake' }), signXML: xml => xml,
+    } },
+  });
+  await assert.rejects(modNaoRetry.default.emit(dpsProd, 'fake', 'fake'), /E0014/);
+  assert.equal(tentativasNaoVersao, 1);
+});

@@ -191,7 +191,7 @@ export class XmlService {
         return this.builder.build({
             pedRegEvento: {
                 "@_xmlns": "http://www.sped.fazenda.gov.br/nfse",
-                "@_versao": data.ambiente === 2 ? "1.02" : "1.01",
+                "@_versao": data.versao ?? (data.ambiente === 2 ? "1.02" : "1.01"),
                 infPedReg: {
                     "@_Id": `PRE${data.chaveAcesso}101101`,
                     tpAmb: data.ambiente,
@@ -214,6 +214,7 @@ export interface PedidoCancelamentoData {
     chaveAcesso: string;
     cnpjAutor: string;
     ambiente: 1 | 2;
+    versao?: '1.01' | '1.02';
     dataEvento: string;
     motivo: MotivoCancelamento;
     justificativa: string;

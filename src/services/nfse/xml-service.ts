@@ -3,6 +3,7 @@ import { validarPedidoCancelamento, type MotivoCancelamento } from './cancelamen
 
 export interface DPSData {
     ambiente?: 1 | 2;
+    versao?: '1.01' | '1.02';
     numero: string;
     serie: string;
     dataEmissao: string;
@@ -108,11 +109,12 @@ export class XmlService {
         const leiauteNt009 = (data.ambiente ?? 2) === 2
             || Date.parse(data.dataEmissao) >= Date.parse('2026-12-01T00:00:00-03:00');
         const classificacao = { CST: '000', cClassTrib: '000001' };
+        const versao = data.versao ?? ((data.ambiente ?? 2) === 2 ? '1.02' : '1.01');
         const id = `DPS${nacional.municipioEmissao}2${data.prestador.cnpj}${data.serie.padStart(5, '0')}${data.numero.padStart(15, '0')}`;
         const dpsObject = {
             DPS: {
                 "@_xmlns": "http://www.sped.fazenda.gov.br/nfse",
-                "@_versao": "1.01",
+                "@_versao": versao,
                 infDPS: {
                     "@_Id": id,
                     tpAmb: data.ambiente ?? 2,
@@ -174,9 +176,9 @@ export class XmlService {
         return this.builder.build(dpsObject);
     }
 
-    /** Pedido de registro do evento e101101 (leiaute pedRegEvento 1.01). */
+    /** Pedido de registro do evento e101101 (leiaute pedRegEvento 1.01 / 1.02). */
     public generatePedidoCancelamento(data: PedidoCancelamentoData): string {
-        if (!/^\d{50}$/.test(data.chaveAcesso)) throw new Error('Chave de acesso nacional inválida (50 dígitos).');
+        if (!/^[A-Za-z0-9]{50}$/.test(data.chaveAcesso)) throw new Error('Chave de acesso nacional inválida (50 caracteres).');
         if (!/^\d{14}$/.test(data.cnpjAutor)) throw new Error('CNPJ do autor do cancelamento inválido.');
         if (data.ambiente !== 1 && data.ambiente !== 2) throw new Error('Ambiente nacional inválido.');
         if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:00$/.test(data.dataEvento) || !Number.isFinite(Date.parse(data.dataEvento))) {
@@ -187,7 +189,7 @@ export class XmlService {
         return this.builder.build({
             pedRegEvento: {
                 "@_xmlns": "http://www.sped.fazenda.gov.br/nfse",
-                "@_versao": "1.01",
+                "@_versao": data.ambiente === 2 ? "1.02" : "1.01",
                 infPedReg: {
                     "@_Id": `PRE${data.chaveAcesso}101101`,
                     tpAmb: data.ambiente,

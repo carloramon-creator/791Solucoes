@@ -40,9 +40,14 @@ const assinaturaFalsa = { __esModule: true, default: {
 const eventoOk = (chave = CHAVE) => `<evento versao="1.01" xmlns="http://www.sped.fazenda.gov.br/nfse"><infEvento Id="EVT${chave}101101001"><verAplic>SefinNacional_1.6.0</verAplic><ambGer>2</ambGer><nSeqEvento>1</nSeqEvento><dhProc>2026-10-21T15:00:05-03:00</dhProc><nDFe>0</nDFe><pedRegEvento versao="1.01"><infPedReg Id="PRE${chave}101101"><chNFSe>${chave}</chNFSe><e101101><xDesc>Cancelamento de NFS-e</xDesc><cMotivo>9</cMotivo><xMotivo>x</xMotivo></e101101></infPedReg></pedRegEvento></infEvento></evento>`;
 const nfseNacional = (tpAmb = '2') => `<NFSe versao="1.01" xmlns="http://www.sped.fazenda.gov.br/nfse"><infNFSe Id="NFS${CHAVE}"><nNFSe>12</nNFSe><dhProc>2026-10-20T10:00:00-03:00</dhProc><DPS versao="1.01"><infDPS Id="DPS1"><tpAmb>${tpAmb}</tpAmb></infDPS></DPS></infNFSe></NFSe>`;
 
-test('pedido e101101 segue o leiaute 1.01: Id PRE+chave+evento, autor, motivo e texto escapado', () => {
+test('pedido e101101 segue o leiaute 1.02 em homologação e 1.01 em produção: Id PRE+chave+evento, autor, motivo e texto escapado', () => {
   const xml = xmlService.generatePedidoCancelamento(pedido);
-  assert.match(xml, /<pedRegEvento xmlns="http:\/\/www\.sped\.fazenda\.gov\.br\/nfse" versao="1\.01">/);
+  assert.match(xml, /<pedRegEvento xmlns="http:\/\/www\.sped\.fazenda\.gov\.br\/nfse" versao="1\.02">/);
+  const xmlProd = xmlService.generatePedidoCancelamento({ ...pedido, ambiente: 1 });
+  assert.match(xmlProd, /<pedRegEvento xmlns="http:\/\/www\.sped\.fazenda\.gov\.br\/nfse" versao="1\.01">/);
+  const chaveAlfa = `${CHAVE.slice(0, 46)}A1b2`;
+  const xmlAlfa = xmlService.generatePedidoCancelamento({ ...pedido, chaveAcesso: chaveAlfa });
+  assert.match(xmlAlfa, new RegExp(`<infPedReg Id="PRE${chaveAlfa}101101">`));
   assert.match(xml, new RegExp(`<infPedReg Id="PRE${CHAVE}101101">`));
   assert.equal(`PRE${CHAVE}101101`.length, 59);
   const ordem = ['tpAmb', 'verAplic', 'dhEvento', 'CNPJAutor', 'chNFSe', 'e101101', 'xDesc', 'cMotivo', 'xMotivo'];
@@ -65,6 +70,11 @@ test('pedido recusa motivo, justificativa, chave, CNPJ, ambiente e data inválid
 test('lê chave, ambiente e emissão do XML nacional; nota IPM não tem chave', () => {
   assert.deepEqual(regras.extrairDadosNfseNacional(nfseNacional('1')), {
     chaveAcesso: CHAVE, ambiente: 1, emitidaEm: '2026-10-20T10:00:00-03:00',
+  });
+  const chaveAlfa = `${CHAVE.slice(0, 46)}A1b2`;
+  const nfseAlfa = `<NFSe versao="1.02" xmlns="http://www.sped.fazenda.gov.br/nfse"><infNFSe Id="NFS${chaveAlfa}"><nNFSe>12</nNFSe><dhProc>2026-12-29T10:00:00-03:00</dhProc><DPS versao="1.02"><infDPS Id="DPS1"><tpAmb>2</tpAmb></infDPS></DPS></infNFSe></NFSe>`;
+  assert.deepEqual(regras.extrairDadosNfseNacional(nfseAlfa), {
+    chaveAcesso: chaveAlfa, ambiente: 2, emitidaEm: '2026-12-29T10:00:00-03:00',
   });
   assert.equal(regras.extrairDadosNfseNacional('<retorno><nf><numero_nfse>5</numero_nfse></nf></retorno>'), null);
   assert.equal(regras.extrairDadosNfseNacional(undefined), null);

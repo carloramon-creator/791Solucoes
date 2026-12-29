@@ -35,7 +35,7 @@ export function rejeicaoCorrigivelConfirmada(resposta: unknown, dpsId: string): 
     return r.tipoAmbiente === 2 && r.idDPS === dpsId
         && Array.isArray(r.erros) && r.erros.length > 0
         && r.erros.every((erro: unknown) => erro !== null && typeof erro === 'object'
-            && 'Codigo' in erro && (erro.Codigo === 'E0008' || erro.Codigo === 'E0239'));
+            && 'Codigo' in erro && (erro.Codigo === 'E0008' || erro.Codigo === 'E0239' || erro.Codigo === 'E1235'));
 }
 
 export class DpsRejeitadaError extends Error {
@@ -72,7 +72,7 @@ export class NationalProvider implements NfseProvider {
             if (response.data.erros?.length) throw new Error(JSON.stringify(response.data.erros));
             const encoded = response.data.nfseXmlGZipB64;
             const chave = response.data.chaveAcesso;
-            if (!encoded || !/^\d{50}$/.test(chave || '')) {
+            if (!encoded || !/^[A-Za-z0-9]{50}$/.test(chave || '')) {
                 throw new Error('Resposta sem XML autorizado ou chave nacional. Não tente novamente sem consultar a DPS no portal.');
             }
             const officialXml = gunzipSync(Buffer.from(encoded, 'base64'), { maxOutputLength: 2_000_000 }).toString('utf8');

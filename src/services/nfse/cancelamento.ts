@@ -56,7 +56,7 @@ export interface DadosNfseNacional {
 /** Lê chave de acesso e ambiente do XML oficial do Emissor Nacional. Retorna null para notas IPM. */
 export function extrairDadosNfseNacional(xml: unknown): DadosNfseNacional | null {
   if (typeof xml !== 'string' || xml.length > 2_000_000) return null;
-  const chave = xml.match(/<(?:\w+:)?infNFSe\b[^>]*\bId="NFS(\d{50})"/)?.[1];
+  const chave = xml.match(/<(?:\w+:)?infNFSe\b[^>]*\bId="NFS([A-Za-z0-9]{50})"/)?.[1];
   const ambiente = xml.match(/<(?:\w+:)?infDPS\b[\s\S]*?<(?:\w+:)?tpAmb>\s*([12])\s*</)?.[1];
   if (!chave || !ambiente) return null;
   return {

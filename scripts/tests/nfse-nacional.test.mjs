@@ -63,9 +63,11 @@ test('horário nacional usa Brasília e preserva o instante com folga de 30 segu
   }
 });
 
-test('DPS 1.01 tem identificador completo, sequência, tomador e valores corretos', () => {
+test('DPS usa 1.02 na homologação e 1.01 em produção com identificador completo, sequência, tomador e valores corretos', () => {
   const xml = xmlModule.default.generateDPS(dados);
-  assert.match(xml, /versao="1.01"/);
+  assert.match(xml, /versao="1.02"/);
+  const xmlProd = xmlModule.default.generateDPS({ ...dados, ambiente: 1 });
+  assert.match(xmlProd, /versao="1.01"/);
   assert.match(xml, /Id="DPS421660221122233300018100001000000000000123"/);
   assert.match(xml, /<toma>/);
   assert.match(xml, /<cTribNac>010501<\/cTribNac>/);
@@ -231,12 +233,13 @@ test('produção usa somente Sefin de produção e exige XML autorizado no ambie
   assert.match(result.message, /produção/);
 });
 
-test('somente rejeição HTTP 400 E0008/E0239 da mesma DPS e ambiente permite corrigir dados', async () => {
+test('somente rejeição HTTP 400 E0008/E0239/E1235 da mesma DPS e ambiente permite corrigir dados', async () => {
   const idDPS = xmlModule.default.generateDPS(dados).match(/Id="([^"]+)"/)[1];
   const rejeicao = { tipoAmbiente: 2, idDPS, erros: [{ Codigo: 'E0008' }] };
   for (const [status, resposta, recuperavel] of [
     [400, rejeicao, true],
     [400, { ...rejeicao, erros: [{ Codigo: 'E0239' }] }, true],
+    [400, { ...rejeicao, erros: [{ Codigo: 'E1235' }] }, true],
     [500, rejeicao, false],
     [400, { ...rejeicao, tipoAmbiente: 1 }, false],
     [400, { ...rejeicao, idDPS: 'DPS-outra' }, false],
@@ -390,8 +393,9 @@ test('API retoma somente E0008/E0239 confirmadas, inclusive registro antigo, com
     { anterior: { ...base, status: 'verificar_no_portal', erro: erroAntigo({ ...rejeicao, idDPS: 'DPS-outra' }) }, esperado: 409 },
     { anterior: { ...base, status: 'verificar_no_portal', erro: erroAntigo({ ...rejeicao, erros: [{ Codigo: 'E9999' }] }) }, esperado: 409 },
     { anterior: { ...base, status: 'verificar_no_portal', erro: erroAntigo({ ...rejeicao, tipoAmbiente: 1 }) }, esperado: 409 },
+    { anterior: { ...base, status: 'verificar_no_portal', erro: erroAntigo({ ...rejeicao, erros: [{ Codigo: 'E1235' }] }) }, esperado: 200 },
     { anterior: { ...base, status: 'rejeitada', rejeicao }, falha: new Error('timeout'), esperado: 502, salvo: 'verificar_no_portal' },
-    { anterior: { ...base, status: 'rejeitada', rejeicao }, falha: new nacionalModule.DpsRejeitadaError(rejeicao), esperado: 502, salvo: 'rejeitada' },
+    { anterior: { ...base, status: 'rejeitada', rejeicao }, falha: new nacionalModule.DpsRejeitadaError(rejeicao), esperado: 422, salvo: 'rejeitada' },
   ];
   for (const caso of casos) {
     let emissoes = 0;

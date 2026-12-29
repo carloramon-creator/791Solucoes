@@ -145,7 +145,9 @@ export async function POST(req: Request) {
       throw err;
     }
   } catch (err) {
-    console.error('[Homologação nacional]', err instanceof Error ? err.message : err);
-    return NextResponse.json({ error: err instanceof Error ? err.message : 'Falha na homologação nacional.' }, { status: 502 });
+    const message = err instanceof Error ? err.message : 'Falha na homologação nacional.';
+    console.error('[Homologação nacional]', message);
+    const status = (err instanceof DpsRejeitadaError || message.startsWith('Homologação nacional:')) ? 422 : 502;
+    return NextResponse.json({ error: message }, { status });
   }
 }

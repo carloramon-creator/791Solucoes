@@ -60,8 +60,17 @@ export async function POST(req: Request) {
       planValue,
       planDescription,
       cycle, 
-      items 
+      items,
+      externalReference,
+      couponId
     } = await req.json();
+
+    const cycleKey = cycle === 'YEARLY' ? 'annual' : cycle === 'SEMIANNUALLY' ? 'semiannual' : 'monthly';
+    const rawCouponId = String(couponId || (typeof externalReference === 'string' ? externalReference.split('|')[3] || '' : '')).trim();
+    const safeCouponId = /^[a-zA-Z0-9_-]{1,64}$/.test(rawCouponId) ? rawCouponId : '';
+    const finalExternalRef = safeCouponId
+      ? `glass|${tenantId}|${cycleKey}|${safeCouponId}`
+      : `glass|${tenantId}|${cycleKey}`;
 
     const basePlanValue = toNumber(planValue, 0);
     const safeDescription = planDescription || `Assinatura SaaS 791glass - ${customerName}`;
@@ -129,6 +138,28 @@ export async function POST(req: Request) {
     }
 
     // 4. Criar a Assinatura ou Link de Checkout
+    try {
+      const existingSubs = await asaas.listSubscriptions({ customer: customer.id, status: 'ACTIVE', limit: 100 });
+      const tenantPrefix = `glass|${tenantId}`;
+      const paidStatuses = new Set(['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH']);
+
+      for (const sub of existingSubs || []) {
+        const subRef = String(sub?.externalReference || '');
+        if (subRef !== tenantPrefix && !subRef.startsWith(`${tenantPrefix}|`)) continue;
+        try {
+          const payments = await asaas.getSubscriptionPreviousPayments(sub.id);
+          const hasPaid = (payments?.data || []).some((p: any) => paidStatuses.has(String(p?.status || '')));
+          if (!hasPaid) {
+            await asaas.cancelSubscription(sub.id);
+          }
+        } catch (subErr) {
+          console.warn('[ASAAS API] Falha ao revisar/cancelar assinatura pendente:', sub?.id, subErr);
+        }
+      }
+    } catch (cleanupErr) {
+      console.warn('[ASAAS API] Falha ao listar assinaturas ativas para limpeza:', cleanupErr);
+    }
+
     let invoiceUrl = '';
     let resultId = '';
 
@@ -141,7 +172,7 @@ export async function POST(req: Request) {
         cycle: 'MONTHLY',
         nextDueDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
         description: detailedDescription,
-        externalReference: `glass|${tenantId}`
+        externalReference: finalExternalRef
       });
 
       resultId = result.id;
@@ -168,10 +199,11 @@ export async function POST(req: Request) {
           endDate: new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0], 
           value: totalValue,
           dueDateDays: 3, 
-          externalReference: `glass|${tenantId}`,
+          externalReference: finalExternalRef,
           customer: customer.id,
           callback: {
-              successUrl: 'https://app.791glass.com.br',
+              successUrl: 'https://www.791glass.com/dashboard',
+              cancelUrl: 'https://www.791glass.com/admin/assinaturas',
               autoRedirect: false
           }
       };

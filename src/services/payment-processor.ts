@@ -46,6 +46,14 @@ function resolveNextExpiration(currentExpiration: string | null | undefined, cyc
   return addCycleToDate(baseDate, cycle);
 }
 
+function normalizeBillingCycle(externalCycle: unknown, tenantCycle: unknown): 'monthly' | 'semiannual' | 'annual' {
+  const ext = String(externalCycle || '').toLowerCase();
+  if (ext === 'monthly' || ext === 'semiannual' || ext === 'annual') return ext;
+  const tenant = String(tenantCycle || '').toLowerCase();
+  if (tenant === 'monthly' || tenant === 'semiannual' || tenant === 'annual') return tenant;
+  return 'monthly';
+}
+
 export class PaymentProcessor {
   /**
    * Processa um pagamento confirmado (via Webhook)
@@ -168,15 +176,14 @@ export class PaymentProcessor {
 
     // 2. Atualizar o SaaS correspondente
     if (saasType === 'glass') {
-      const cycle = payload.externalReference.split('|')[2] || 'monthly';
-      
       if (!glassServiceKey) {
+        const fallbackCycle = normalizeBillingCycle(parts[2], null);
         console.error('[PAYMENT PROCESSOR] Erro: SUPABASE_GLASS_SERVICE_ROLE_KEY não configurada!');
         await persistInvoiceFailure({
           holdingSupabase,
           tenantId,
           valor: payload.value,
-          ciclo: cycle,
+          ciclo: fallbackCycle,
           asaasPaymentId,
           message: 'SUPABASE_GLASS_SERVICE_ROLE_KEY não configurada no ambiente de execução.',
           step: 'env_glass_service_key',
@@ -188,7 +195,7 @@ export class PaymentProcessor {
       
       const { data: currentTenant, error: currentTenantError } = await glassSupabase
         .from('vidracarias')
-        .select('id, vencimento_assinatura')
+        .select('id, vencimento_assinatura, ciclo_pagamento, dados_extras')
         .eq('id', tenantId)
         .single();
 
@@ -196,35 +203,86 @@ export class PaymentProcessor {
         console.warn('[PAYMENT PROCESSOR] Não foi possível ler o vencimento atual da vidraçaria:', currentTenantError.message);
       }
 
-      const nextExpiration = resolveNextExpiration(currentTenant?.vencimento_assinatura, cycle);
+      const cycle = normalizeBillingCycle(parts[2], currentTenant?.ciclo_pagamento);
+      const safePaymentId = asaasPaymentId && /^pay_[A-Za-z0-9_]+$/.test(asaasPaymentId) ? asaasPaymentId : null;
+      const existingExtras = (currentTenant?.dados_extras && typeof currentTenant.dados_extras === 'object')
+        ? (currentTenant.dados_extras as Record<string, unknown>)
+        : {};
+      const alreadyStampedPayment = Boolean(safePaymentId && existingExtras.ultimo_asaas_payment_id === safePaymentId);
 
-      console.log(`[PAYMENT PROCESSOR] Ativando vidracaria ${tenantId} (Ciclo: ${cycle}) até ${nextExpiration.toISOString()}`);
+      let error: any = null;
 
-      const updatePayload = {
-        ativa: true,
-        status_assinatura: 'ativa',
-        vencimento_assinatura: nextExpiration.toISOString().split('T')[0],
-        ultimo_pagamento_em: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      };
-
-      let { error } = await glassSupabase
-        .from('vidracarias')
-        .update(updatePayload)
-        .eq('id', tenantId);
-
-      if (error?.message?.includes("Could not find the 'vencimento_assinatura' column")) {
-        console.warn('[PAYMENT PROCESSOR] Coluna vencimento_assinatura ausente no Glass. Repetindo ativação sem esse campo.');
-
-        ({ error } = await glassSupabase
+      if (alreadyStampedPayment) {
+        console.log(`[PAYMENT PROCESSOR] Pagamento ${safePaymentId} já avançou o vencimento da vidraçaria ${tenantId}; apenas garantindo status ativo/confirmado.`);
+        const ensureResult = await glassSupabase
           .from('vidracarias')
           .update({
             ativa: true,
             status_assinatura: 'ativa',
-            ultimo_pagamento_em: new Date().toISOString(),
+            assinatura_confirmada: true,
             updated_at: new Date().toISOString()
           })
-          .eq('id', tenantId));
+          .eq('id', tenantId);
+        error = ensureResult.error;
+      } else {
+        const nextExpiration = resolveNextExpiration(currentTenant?.vencimento_assinatura, cycle);
+        const mergedExtras = safePaymentId
+          ? { ...existingExtras, ultimo_asaas_payment_id: safePaymentId }
+          : existingExtras;
+
+        console.log(`[PAYMENT PROCESSOR] Ativando vidracaria ${tenantId} (Ciclo: ${cycle}) até ${nextExpiration.toISOString()}`);
+
+        const updatePayload = {
+          ativa: true,
+          status_assinatura: 'ativa',
+          assinatura_confirmada: true,
+          vencimento_assinatura: nextExpiration.toISOString().split('T')[0],
+          ultimo_pagamento_em: new Date().toISOString(),
+          dados_extras: mergedExtras,
+          updated_at: new Date().toISOString()
+        };
+
+        let updateQuery = glassSupabase
+          .from('vidracarias')
+          .update(updatePayload)
+          .eq('id', tenantId);
+
+        if (safePaymentId) {
+          updateQuery = updateQuery.or(`dados_extras.is.null,dados_extras->>ultimo_asaas_payment_id.is.null,dados_extras->>ultimo_asaas_payment_id.neq.${safePaymentId}`);
+        }
+
+        const { data: updatedRows, error: initialError } = await updateQuery.select('id');
+        error = initialError;
+
+        if (!error && safePaymentId && (!updatedRows || updatedRows.length === 0)) {
+          console.log(`[PAYMENT PROCESSOR] Pagamento ${safePaymentId} já carimbado por evento concorrente; garantindo apenas status ativo/confirmado.`);
+          const ensureResult = await glassSupabase
+            .from('vidracarias')
+            .update({
+              ativa: true,
+              status_assinatura: 'ativa',
+              assinatura_confirmada: true,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', tenantId);
+          error = ensureResult.error;
+        }
+
+        if (error?.message?.includes("Could not find the 'vencimento_assinatura' column")) {
+          console.warn('[PAYMENT PROCESSOR] Coluna vencimento_assinatura ausente no Glass. Repetindo ativação sem esse campo.');
+
+          ({ error } = await glassSupabase
+            .from('vidracarias')
+            .update({
+              ativa: true,
+              status_assinatura: 'ativa',
+              assinatura_confirmada: true,
+              ultimo_pagamento_em: new Date().toISOString(),
+              dados_extras: mergedExtras,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', tenantId));
+        }
       }
 
       if (error) {

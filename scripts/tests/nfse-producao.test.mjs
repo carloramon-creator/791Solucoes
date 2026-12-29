@@ -190,14 +190,14 @@ test('produção e prévia: sequência automática, persistência oficial e sem 
   await assert.rejects(h.emit('p1'), /reservada/);
 });
 
-test('falhas incertas bloqueiam repetição; configuração desabilitada e 2027 nunca enviam', async () => {
+test('falhas incertas bloqueiam repetição; configuração desabilitada e 2028 nunca enviam', async () => {
   const h = harness({ fail: true });
   await assert.rejects(h.emit('p1'), /timeout/);
   assert.equal(h.settings.get('nfse_producao_p1').status, 'verificar_no_portal');
   await assert.rejects(h.emit('p1'), /reservada/);
   await assert.rejects(h.emit('p2', { config: { ...config, nacional: { ...config.nacional, enabled: false } } }), /não ativada/);
   await assert.rejects(h.emit('p4', { config: { ...config, nacional: { ...config.nacional, enquadramentoConfirmado: false } } }), /pendente/);
-  await assert.rejects(h.emit('p3', { competencia: '2027-01-01' }), /2027/);
+  await assert.rejects(h.emit('p3', { competencia: '2028-01-01' }), /2028/);
   assert.equal(h.requests.length, 1);
 });
 

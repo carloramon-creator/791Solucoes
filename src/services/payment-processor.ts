@@ -6,6 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import ipmProvider from '@/lib/nfse/providers/ipm';
 import { montarSnapshotDanfse } from '@/services/nfse/danfse-snapshot';
 import { emitirNacionalProducao, usaNacional } from '@/services/nfse/emissao-nacional';
+import { dataHoraNacional } from '@/services/nfse/data-hora';
 import { glassAccessChargesForMonth } from '@/lib/glass-access-charges';
 
 // Configurações globais
@@ -94,8 +95,8 @@ export class PaymentProcessor {
     }
 
     // 1. Registrar na Holding (system_finance_records)
+    let tenantName = tenantId;
     try {
-      let tenantName = tenantId;
       if (saasType === 'glass' && glassServiceKey) {
         const glassLookup = createClient(glassUrl, glassServiceKey);
         const { data: tenantRow } = await glassLookup
@@ -182,6 +183,7 @@ export class PaymentProcessor {
         await persistInvoiceFailure({
           holdingSupabase,
           tenantId,
+          clientName: tenantName,
           valor: payload.value,
           ciclo: fallbackCycle,
           asaasPaymentId,
@@ -290,6 +292,7 @@ export class PaymentProcessor {
         await persistInvoiceFailure({
           holdingSupabase,
           tenantId,
+          clientName: tenantName,
           valor: payload.value,
           ciclo: cycle,
           asaasPaymentId,
@@ -361,6 +364,7 @@ export class PaymentProcessor {
         await persistInvoiceFailure({
           holdingSupabase,
           tenantId,
+          clientName: tenantName,
           valor: payload.value,
           ciclo: cycle,
           asaasPaymentId,
@@ -1184,6 +1188,7 @@ export async function scheduleMonthlyOverageChargeForTenant({
 async function persistInvoiceFailure({
   holdingSupabase,
   tenantId,
+  clientName,
   valor,
   ciclo,
   asaasPaymentId,
@@ -1192,6 +1197,7 @@ async function persistInvoiceFailure({
 }: {
   holdingSupabase: SupabaseClient<any, 'public', any, any, any>;
   tenantId: string;
+  clientName?: string;
   valor: number;
   ciclo: string;
   asaasPaymentId?: string | null;
@@ -1202,14 +1208,14 @@ async function persistInvoiceFailure({
     const { error } = await holdingSupabase.from('system_invoices').insert({
       invoice_number: `HOLD-ERR-${Date.now()}`,
       status: 'rejected',
-      client_name: tenantId,
+      client_name: clientName || tenantId,
       client_document: null,
       value: valor,
       access_link: null,
       error_message: message,
       metadata: {
         vidracaria_id: tenantId,
-        mes_ref: new Date().toISOString().slice(0, 7),
+        mes_ref: dataHoraNacional().slice(0, 7),
         ciclo,
         asaas_payment_id: asaasPaymentId,
         origem: 'webhook_asaas',
@@ -1345,7 +1351,7 @@ export async function emitirNFeSaas({
     throw new Error('ID do pagamento Asaas obrigatório para emitir NFS-e com proteção contra duplicidade.');
   }
 
-  const mesRef = mesRefParam || new Date().toISOString().slice(0, 7);
+  const mesRef = mesRefParam || dataHoraNacional().slice(0, 7);
 
   // Busca dados da vidraçaria (Tomador)
   const { data: vidracaria, error: vErr } = await glassSupabase
@@ -1376,7 +1382,9 @@ export async function emitirNFeSaas({
   if (cErr || !configData?.value) throw new Error('Configurações NFS-e não encontradas na Holding.');
   const config = configData.value as any;
 
-  const mesAno = new Date().toLocaleDateString('pt-BR', { month: '2-digit', year: 'numeric' });
+  const mesAno = /^\d{4}-\d{2}$/.test(mesRef)
+    ? `${mesRef.slice(5, 7)}/${mesRef.slice(0, 4)}`
+    : new Date().toLocaleDateString('pt-BR', { month: '2-digit', year: 'numeric' });
   const dpsData = {
     numero: `HOLD-${Date.now()}`,
     serie: '1',

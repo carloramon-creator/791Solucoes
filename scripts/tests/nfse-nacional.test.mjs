@@ -96,7 +96,7 @@ test('DPS recusa parâmetros ausentes, número textual, código antigo e ano nã
     { ...dados, tomador: { ...dados.tomador, cpf: '12345678909' } },
     { ...dados, nacional: { ...dados.nacional, codigoTributacaoNacional: '10501' } },
     { ...dados, nacional: { ...dados.nacional, competencia: '2026-02-31' } },
-    { ...dados, dataEmissao: '2027-01-01T00:00:00+00:00' },
+    { ...dados, dataEmissao: '2028-01-01T00:00:00+00:00' },
     { ...dados, nacional: { ...dados.nacional, percentualTributosSimples: NaN } },
   ]) assert.throws(() => xmlModule.default.generateDPS(invalid));
 });
@@ -121,17 +121,25 @@ test('produção separa NT004 e NT009 pela emissão em Brasília, não pela comp
   }
 });
 
-test('2027 permanece bloqueado nos dois ambientes, inclusive para competência de 2026', () => {
+test('2027 gera XML NT 009 válido nos dois ambientes; 2028 permanece bloqueado', () => {
   for (const ambiente of [1, 2]) {
-    for (const competencia of ['2026-12-31', '2027-01-01']) {
+    const xml = xmlModule.default.generateDPS({
+      ...dados, ambiente, dataEmissao: '2027-01-01T10:00:00-03:00',
+      nacional: { ...dados.nacional, competencia: '2027-01-01' },
+    }).replace(/>\s+</g, '><');
+    assert.ok(xml.includes('<finNFSe>0</finNFSe>'));
+    assert.ok(xml.includes('<cNBS>111032200</cNBS><xDescServ>'));
+    assert.ok(xml.includes('<dCompet>2027-01-01</dCompet>'));
+
+    for (const competencia of ['2027-12-31', '2028-01-01']) {
       assert.throws(() => xmlModule.default.generateDPS({
-        ...dados, ambiente, dataEmissao: '2027-01-01T10:00:00-03:00',
+        ...dados, ambiente, dataEmissao: '2028-01-01T10:00:00-03:00',
         nacional: { ...dados.nacional, competencia },
-      }), /IBS\/CBS.*2027/);
+      }), /IBS\/CBS.*2028/);
     }
     assert.throws(() => xmlModule.default.generateDPS({
-      ...dados, ambiente, nacional: { ...dados.nacional, competencia: '2027-01-01' },
-    }), /IBS\/CBS.*2027/);
+      ...dados, ambiente, nacional: { ...dados.nacional, competencia: '2028-01-01' },
+    }), /IBS\/CBS.*2028/);
   }
 });
 

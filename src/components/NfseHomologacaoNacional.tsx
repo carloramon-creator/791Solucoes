@@ -101,7 +101,7 @@ export default function NfseHomologacaoNacional({ cnpj }: { cnpj: string }) {
     <h2 className="font-bold text-slate-800">Emissor Nacional — homologação da holding</h2>
     <p className="text-sm text-slate-600">
       Preparação para 01/11/2026. Não altera a emissão IPM nem ativa produção.
-      Este teste cobre somente ME/EPP no Simples, tributos no regime único, sem regime especial, serviço tributável sem retenção em 2026.
+      Este teste cobre somente ME/EPP no Simples, tributos no regime único, sem regime especial, serviço tributável sem retenção em 2026 e 2027 (transição NT 009).
       Confirme parâmetros municipais, código de serviço, NBS e percentual com o contador.
     </p>
     <a className="text-sm text-sky-700 underline" href="https://www.producaorestrita.nfse.gov.br/EmissorNacional" target="_blank" rel="noopener noreferrer">Abrir ambiente oficial de testes</a>

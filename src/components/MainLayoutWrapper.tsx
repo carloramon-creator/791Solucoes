@@ -8,6 +8,7 @@ import { Topbar } from '@/components/Topbar';
 import { Loader2 } from 'lucide-react';
 import InternalTenantChatWidget from '@/components/InternalTenantChatWidget';
 import NewGlassTenantNotifications from '@/components/NewGlassTenantNotifications';
+import NfseFailureNotifications from '@/components/NfseFailureNotifications';
 
 const MENU_ORDER: Array<{ path: string; resourceCode: string }> = [
   { path: '/', resourceCode: 'menu.dashboard' },
@@ -257,6 +258,7 @@ function HoldingLayout({ children }: { children: React.ReactNode }) {
           {children}
         </main>
         <NewGlassTenantNotifications />
+        <NfseFailureNotifications />
         <InternalTenantChatWidget />
       </div>
     </div>

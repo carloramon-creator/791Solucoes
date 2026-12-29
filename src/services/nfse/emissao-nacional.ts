@@ -123,7 +123,7 @@ export async function emitirNacionalProducao({
     throw new Error('Emissão nacional de produção não ativada. Competências desde 01/11/2026 não podem ser enviadas à IPM.');
   }
   if (!parametros.enquadramentoConfirmado) throw new Error('Enquadramento do Simples pendente de confirmação. Nenhuma nota real será enviada.');
-  if (competencia.slice(0, 4) !== '2026') throw new Error('Revise a parametrização IBS/CBS para 2027 antes de emitir.');
+  if (!['2026', '2027'].includes(competencia.slice(0, 4))) throw new Error('Revise a parametrização IBS/CBS para 2028 antes de emitir.');
   if (!/^\d{1,5}$/.test(parametros.serie) || Number(parametros.serie) < 1 || Number(parametros.serie) > 49999
     || !/^\d{7}$/.test(parametros.municipioEmissao)
     || parametros.codigoTributacaoNacional !== '010501' || parametros.codigoNbs !== '111032200') {

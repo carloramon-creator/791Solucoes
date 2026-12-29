@@ -74,8 +74,10 @@ export class XmlService {
         if (!Number.isFinite(Date.parse(data.dataEmissao)) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:00$/.test(data.dataEmissao)) {
             throw new Error('Data de emissão deve conter segundos e fuso horário numérico, sem milissegundos.');
         }
-        if (Number(data.dataEmissao.slice(0, 4)) !== 2026 || Number(nacional.competencia.slice(0, 4)) !== 2026) {
-            throw new Error('Este fluxo de homologação cobre o Simples em 2026. Parametrize IBS/CBS antes de emitir para 2027.');
+        const anoEmissao = Number(data.dataEmissao.slice(0, 4));
+        const anoCompetencia = Number(nacional.competencia.slice(0, 4));
+        if (![2026, 2027].includes(anoEmissao) || ![2026, 2027].includes(anoCompetencia)) {
+            throw new Error('Este fluxo cobre o Simples em 2026 e 2027 (transição NT 009). Parametrize IBS/CBS antes de emitir para 2028.');
         }
         if (!Number.isFinite(data.servico.valorServicos) || data.servico.valorServicos <= 0
             || !data.servico.discriminacao.trim() || data.servico.discriminacao.length > 2000) {

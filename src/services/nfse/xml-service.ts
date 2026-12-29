@@ -110,6 +110,7 @@ export class XmlService {
             || Date.parse(data.dataEmissao) >= Date.parse('2026-12-01T00:00:00-03:00');
         const classificacao = { CST: '000', cClassTrib: '000001' };
         const versao = data.versao ?? ((data.ambiente ?? 2) === 2 ? '1.02' : '1.01');
+        const isV102 = versao === '1.02';
         const id = `DPS${nacional.municipioEmissao}2${data.prestador.cnpj}${data.serie.padStart(5, '0')}${data.numero.padStart(15, '0')}`;
         const dpsObject = {
             DPS: {
@@ -143,6 +144,7 @@ export class XmlService {
                         },
                         email: data.tomador.email || undefined,
                     },
+                    indDest: isV102 ? 0 : undefined,
                     serv: {
                         locPrest: { cLocPrestacao: nacional.municipioPrestacao },
                         cServ: {
@@ -166,7 +168,7 @@ export class XmlService {
                         finNFSe: leiauteNt009 ? undefined : 0,
                         indFinal: data.tomador.cpf ? 1 : 0,
                         cIndOp: '100301',
-                        indDest: 0,
+                        indDest: isV102 ? undefined : 0,
                         valores: { trib: leiauteNt009 ? classificacao : { gIBSCBS: classificacao } },
                     },
                 }

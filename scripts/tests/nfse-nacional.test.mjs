@@ -77,8 +77,12 @@ test('DPS usa 1.02 na homologação e 1.01 em produção com identificador compl
   assert.match(xml, /<endNac>\s*<cMun>4216602<\/cMun>\s*<CEP>88103000<\/CEP>\s*<\/endNac>\s*<xLgr>Rua Teste &amp; Exemplo<\/xLgr>\s*<nro>10<\/nro>\s*<xCpl>Sala 2<\/xCpl>\s*<xBairro>Centro<\/xBairro>/);
   assert.match(xml, /Assinatura &lt;teste&gt;/);
   const compacto = xml.replace(/>\s+</g, '><');
+  assert.match(compacto, /<\/toma><indDest>0<\/indDest><serv>/);
   assert.match(compacto, /<cTribNac>010501<\/cTribNac><cNBS>111032200<\/cNBS><xDescServ>/);
-  assert.match(compacto, /<\/valores><IBSCBS><indFinal>0<\/indFinal><cIndOp>100301<\/cIndOp><indDest>0<\/indDest><valores><trib><CST>000<\/CST><cClassTrib>000001<\/cClassTrib><\/trib><\/valores><\/IBSCBS><\/infDPS>/);
+  assert.match(compacto, /<\/valores><IBSCBS><indFinal>0<\/indFinal><cIndOp>100301<\/cIndOp><valores><trib><CST>000<\/CST><cClassTrib>000001<\/cClassTrib><\/trib><\/valores><\/IBSCBS><\/infDPS>/);
+  const compactoProd = xmlProd.replace(/>\s+</g, '><');
+  assert.match(compactoProd, /<\/toma><serv>/);
+  assert.match(compactoProd, /<IBSCBS><finNFSe>0<\/finNFSe><indFinal>0<\/indFinal><cIndOp>100301<\/cIndOp><indDest>0<\/indDest><valores><trib><gIBSCBS><CST>000<\/CST><cClassTrib>000001<\/cClassTrib><\/gIBSCBS><\/trib><\/valores><\/IBSCBS><\/infDPS>/);
 });
 
 test('DPS recusa parâmetros ausentes, número textual, código antigo e ano não suportado', () => {

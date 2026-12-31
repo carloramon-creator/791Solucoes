@@ -57,6 +57,10 @@ export async function POST(req: Request) {
     const email = (auth.user.email || '').trim().toLowerCase();
 
     if (body?.action === 'test') {
+      const delaySeconds = Math.min(15, Math.max(0, Math.trunc(Number(body?.delaySeconds || 0))));
+      if (delaySeconds > 0) {
+        await new Promise((resolve) => setTimeout(resolve, delaySeconds * 1000));
+      }
       const result = await sendHoldingPushNotification({
         category: 'subscription',
         title: '791 Admin · Notificações ativas!',

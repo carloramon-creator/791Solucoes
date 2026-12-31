@@ -222,7 +222,7 @@ export async function POST(req: Request) {
 
     const cycleLabel = cycle === 'YEARLY' ? 'Anual' : cycle === 'SEMIANNUALLY' ? 'Semestral' : 'Mensal';
     const formattedTotal = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(effectiveTotal);
-    void sendHoldingPushNotification(
+    await sendHoldingPushNotification(
       {
         category: 'subscription',
         title: 'Nova assinatura · 791 Glass',
@@ -231,7 +231,7 @@ export async function POST(req: Request) {
         tag: `sub-${resultId || tenantId}`,
       },
       { dedupeKey: `sub:${resultId || tenantId}`, dedupeTtlMs: 10 * 60 * 1000 }
-    );
+    ).catch(() => undefined);
 
     return NextResponse.json({ 
       success: true, 

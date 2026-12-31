@@ -228,15 +228,15 @@ export function PushNotificationButton() {
     }
   };
 
-  const handleSendTest = async () => {
+  const handleSendTest = async (delaySeconds = 0) => {
     setTesting(true);
     setError('');
-    setMessage('');
+    setMessage(delaySeconds > 0 ? `Trave a tela agora! O alerta chegará em ${delaySeconds}s...` : '');
     try {
       const res = await holdingAuthFetch('/api/admin/push-subscriptions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'test' }),
+        body: JSON.stringify({ action: 'test', delaySeconds }),
       });
       const payload = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(payload.error || 'Falha ao enviar teste.');
@@ -380,15 +380,26 @@ export function PushNotificationButton() {
                 </div>
 
                 {subscribed && (
-                  <button
-                    type="button"
-                    onClick={handleSendTest}
-                    disabled={testing}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#3b597b] hover:bg-slate-50 disabled:opacity-50"
-                  >
-                    {testing ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-                    Enviar notificação de teste
-                  </button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleSendTest(0)}
+                      disabled={testing}
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-bold text-[#3b597b] hover:bg-slate-50 disabled:opacity-50"
+                    >
+                      {testing ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
+                      Testar agora
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleSendTest(10)}
+                      disabled={testing}
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-2 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
+                    >
+                      {testing ? <Loader2 size={13} className="animate-spin" /> : <BellRing size={13} />}
+                      Tela travada (10s)
+                    </button>
+                  </div>
                 )}
               </>
             )}

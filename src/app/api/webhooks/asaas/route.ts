@@ -60,7 +60,7 @@ export async function POST(req: Request) {
       payment = verified.payment;
       externalRef = payment.externalReference || '';
       if (await processWebsiteSubscriptionPayment(payment)) {
-        void sendHoldingPushNotification(
+        await sendHoldingPushNotification(
           {
             category: 'payment',
             title: 'Pagamento de assinatura (Websites)',
@@ -69,7 +69,7 @@ export async function POST(req: Request) {
             tag: `payment-${payment.id}`,
           },
           { dedupeKey: `payment:${payment.id}`, dedupeTtlMs: 30 * 60 * 1000 }
-        );
+        ).catch(() => undefined);
         return NextResponse.json({ received: true, provider: 'website_subscription' });
       }
       if (typeof externalRef === 'string' && externalRef.startsWith('website|')) {
@@ -123,7 +123,7 @@ export async function POST(req: Request) {
 
           if (error) console.error('[ASAAS WEBHOOK] Erro ao atualizar financeiro:', error.message);
 
-          void sendHoldingPushNotification(
+          await sendHoldingPushNotification(
             {
               category: 'payment',
               title: String(existingMetadata.kind || '') === 'overage'
@@ -134,7 +134,7 @@ export async function POST(req: Request) {
               tag: `payment-${payment.id}`,
             },
             { dedupeKey: `payment:${payment.id}`, dedupeTtlMs: 30 * 60 * 1000 }
-          );
+          ).catch(() => undefined);
 
           if (String(existingMetadata.kind || '') === 'overage') {
             try {
@@ -196,7 +196,7 @@ export async function POST(req: Request) {
             metadata: payment
           });
           const saasLabel = externalRef.startsWith('barber|') ? '791 Barber' : '791 Glass';
-          void sendHoldingPushNotification(
+          await sendHoldingPushNotification(
             {
               category: 'payment',
               title: `Pagamento de assinatura · ${saasLabel}`,
@@ -205,7 +205,7 @@ export async function POST(req: Request) {
               tag: `payment-${payment.id}`,
             },
             { dedupeKey: `payment:${payment.id}`, dedupeTtlMs: 30 * 60 * 1000 }
-          );
+          ).catch(() => undefined);
         } catch (procErr: any) {
           console.error('[ASAAS WEBHOOK] Erro no PaymentProcessor:', procErr.message);
           // Retorna 200 mesmo com erro para Asaas não retentar em loop

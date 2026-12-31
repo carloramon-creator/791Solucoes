@@ -342,7 +342,7 @@ export async function POST(req: Request) {
         if (attachmentError) return NextResponse.json({ error: attachmentError.message }, { status: 500 });
       }
       const senderEmail = String(identity.user_metadata?.holding_email || '').trim().toLowerCase() || null;
-      void sendHoldingPushNotification(
+      await sendHoldingPushNotification(
         {
           category: 'chat',
           title: 'Chat interno · Nova mensagem',
@@ -352,7 +352,7 @@ export async function POST(req: Request) {
           excludeEmail: senderEmail,
         },
         { dedupeKey: `chat-msg:${message.id}` }
-      );
+      ).catch(() => undefined);
       return NextResponse.json({ ok: true });
     }
 

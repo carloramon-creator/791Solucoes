@@ -488,7 +488,7 @@ export async function POST(req: NextRequest) {
         : null,
     };
 
-    void sendHoldingPushNotification(
+    await sendHoldingPushNotification(
       {
         category: 'ticket',
         title: `Novo ticket · ${created.protocol || 'Suporte'}`,
@@ -498,7 +498,7 @@ export async function POST(req: NextRequest) {
         excludeEmail: firstMessageOrigin === 'holding' ? auth.user.email : null,
       },
       { dedupeKey: `ticket-created:${created.id}` }
-    );
+    ).catch(() => undefined);
 
     return NextResponse.json({
       ok: true,

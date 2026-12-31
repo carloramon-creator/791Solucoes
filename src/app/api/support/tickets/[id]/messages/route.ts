@@ -241,7 +241,7 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
 
     const messagesWithAvatar = await withAttachmentUrl(await withAuthorAvatar([created]));
 
-    void sendHoldingPushNotification(
+    await sendHoldingPushNotification(
       {
         category: 'ticket',
         title: `Ticket ${currentTicket.protocol || ''} · Nova resposta`,
@@ -251,7 +251,7 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
         excludeEmail: origin === 'holding' ? auth.user.email : null,
       },
       { dedupeKey: `ticket-msg:${created.id}` }
-    );
+    ).catch(() => undefined);
 
     return NextResponse.json({
       ok: true,

@@ -32,7 +32,7 @@ export async function POST(req: Request) {
       const result = await sendHoldingPushNotification(
         {
           category: 'subscription',
-          title: 'Nova assinatura / cadastro · 791 Glass',
+          title: '🎉 Nova assinatura',
           body: name,
           url: '/assinaturas',
           tag: `new-tenant-${id || Date.now()}`,
@@ -79,7 +79,7 @@ export async function POST(req: Request) {
       const result = await sendHoldingPushNotification(
         {
           category: 'chat',
-          title: `Chat · ${tenantName}`,
+          title: `💬 ${tenantName}`,
           body: `${senderName}: ${preview}`,
           url: '/',
           tag: `chat-${conversationId}`,
@@ -98,7 +98,7 @@ export async function POST(req: Request) {
       const result = await sendHoldingPushNotification(
         {
           category: 'ticket',
-          title: `Novo ticket · ${protocol}`,
+          title: `🎫 Ticket ${protocol}`,
           body: `${tenantName}: ${title}`,
           url: '/suporte',
           tag: `ticket-${id || Date.now()}`,
@@ -128,7 +128,7 @@ export async function POST(req: Request) {
       const result = await sendHoldingPushNotification(
         {
           category: 'ticket',
-          title: `Ticket ${ticket?.protocol || ''} · Resposta do cliente`,
+          title: `🎫 Ticket ${ticket?.protocol || ''}`.trim(),
           body: `${author}: ${message}`,
           url: '/suporte',
           tag: `ticket-msg-${ticketId}`,

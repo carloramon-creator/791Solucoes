@@ -225,7 +225,7 @@ export async function POST(req: Request) {
     await sendHoldingPushNotification(
       {
         category: 'subscription',
-        title: 'Nova assinatura · 791 Glass',
+        title: '🎉 Nova assinatura',
         body: `${customerName || customerEmail} · Plano ${cycleLabel} (${formattedTotal})`,
         url: '/assinaturas',
         tag: `sub-${resultId || tenantId}`,

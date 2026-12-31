@@ -63,7 +63,7 @@ export async function POST(req: Request) {
       }
       const result = await sendHoldingPushNotification({
         category: 'subscription',
-        title: '791 Admin · Notificações ativas!',
+        title: '🔔 Notificações ativas!',
         body: 'Você receberá alertas de novas assinaturas, pagamentos, tickets e chat.',
         url: '/',
         tag: `holding-test-${Date.now()}`,

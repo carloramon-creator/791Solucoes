@@ -63,7 +63,7 @@ export async function POST(req: Request) {
         await sendHoldingPushNotification(
           {
             category: 'payment',
-            title: 'Pagamento de assinatura (Websites)',
+            title: '💰 Pagamento recebido (Websites)',
             body: `Recebido ${formatBrl(payment.value)} via ${payment.billingType === 'PIX' ? 'Pix' : payment.billingType === 'CREDIT_CARD' ? 'Cartão' : 'Boleto'}.`,
             url: '/assinaturas/websites',
             tag: `payment-${payment.id}`,
@@ -127,8 +127,8 @@ export async function POST(req: Request) {
             {
               category: 'payment',
               title: String(existingMetadata.kind || '') === 'overage'
-                ? 'Pagamento de excedente confirmado'
-                : 'Pagamento financeiro confirmado',
+                ? '💰 Excedente pago'
+                : '💰 Pagamento recebido',
               body: `${formatBrl(financeRecord.value || payment.value)} recebido via ${payment.billingType === 'PIX' ? 'Pix' : payment.billingType === 'CREDIT_CARD' ? 'Cartão' : 'Boleto'}.`,
               url: '/financeiro',
               tag: `payment-${payment.id}`,
@@ -199,7 +199,7 @@ export async function POST(req: Request) {
           await sendHoldingPushNotification(
             {
               category: 'payment',
-              title: `Pagamento de assinatura · ${saasLabel}`,
+              title: `💰 Pagamento · ${saasLabel}`,
               body: `${formatBrl(payment.value)} confirmado via ${paymentMethod}.`,
               url: '/assinaturas',
               tag: `payment-${payment.id}`,

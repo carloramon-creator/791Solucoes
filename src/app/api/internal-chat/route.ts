@@ -345,7 +345,7 @@ export async function POST(req: Request) {
       await sendHoldingPushNotification(
         {
           category: 'chat',
-          title: 'Chat interno · Nova mensagem',
+          title: '💬 Chat interno',
           body: messageBody ? messageBody.slice(0, 120) : `Arquivo recebido: ${attachment?.name || 'anexo'}`,
           url: '/',
           tag: `chat-${conversationId}`,

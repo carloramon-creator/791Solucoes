@@ -491,7 +491,7 @@ export async function POST(req: NextRequest) {
     await sendHoldingPushNotification(
       {
         category: 'ticket',
-        title: `Novo ticket · ${created.protocol || 'Suporte'}`,
+        title: `🎫 Ticket ${created.protocol || ''}`.trim(),
         body: `${created.tenant_name || created.tenant_slug || 'Cliente'}: ${created.title}`,
         url: '/suporte',
         tag: `ticket-${created.id}`,

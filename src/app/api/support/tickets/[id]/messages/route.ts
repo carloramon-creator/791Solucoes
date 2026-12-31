@@ -244,7 +244,7 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
     await sendHoldingPushNotification(
       {
         category: 'ticket',
-        title: `Ticket ${currentTicket.protocol || ''} · Nova resposta`,
+        title: `🎫 Ticket ${currentTicket.protocol || ''}`.trim(),
         body: `${authorName || authorEmail || 'Cliente'}: ${String(message || 'Arquivo anexado').slice(0, 120)}`,
         url: '/suporte',
         tag: `ticket-msg-${ticketId}`,

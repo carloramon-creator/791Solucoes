@@ -148,7 +148,10 @@ export async function sendHoldingPushNotification(
               },
             },
             message,
-            { TTL: 60 * 60 * 12 }
+            {
+              TTL: 60 * 60 * 12,
+              urgency: 'high',
+            }
           );
           sent += 1;
           notifiedIds.push(row.id);

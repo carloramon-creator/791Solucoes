@@ -10,6 +10,30 @@ const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024;
 const ACTIVE_WINDOW_MS = 30 * 60 * 1000;
 const HEARTBEAT_WINDOW_MS = 3 * 60 * 1000;
 
+function isTechnicalChatEmail(value?: string | null) {
+  const normalized = String(value || '').trim().toLowerCase();
+  if (!normalized) return false;
+  return (
+    normalized.startsWith('holding-chat-') ||
+    normalized.startsWith('holding-support-') ||
+    normalized.endsWith('@support.791glass.invalid') ||
+    normalized.includes('@support.791')
+  );
+}
+
+function formatTechnicalLabel(authUser?: { email?: string | null; user_metadata?: Record<string, unknown> } | null, fallback?: string | null) {
+  const holdingEmail = String(authUser?.user_metadata?.holding_email || '').trim().toLowerCase();
+  if (holdingEmail) {
+    const localPart = holdingEmail.split('@')[0] || holdingEmail;
+    const pretty = localPart
+      .replace(/[._-]+/g, ' ')
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+    return `${pretty} (Suporte 791)`;
+  }
+  if (fallback && !isTechnicalChatEmail(fallback)) return fallback;
+  return 'Suporte 791';
+}
+
 function resolvePresence(user: { user_metadata?: Record<string, unknown>; updated_at?: string }) {
   const lastActivityAt = String(user.user_metadata?.internal_chat_last_activity_at || '');
   const lastSeenAt = String(user.user_metadata?.internal_chat_last_seen_at || '');
@@ -191,7 +215,25 @@ export async function GET(req: Request) {
         .eq('vidracaria_id', tenantId).in('conversation_id', conversationIds).order('created_at')
       : { data: [], error: null };
     if (messagesError) return NextResponse.json({ error: messagesError.message }, { status: 500 });
-    const tenantNameById = new Map((users || []).map((user) => [user.user_id, user.nome_exibicao || 'Usuario do tenant']));
+    const authUserById = new Map((authUsers.data.users || []).map((user) => [user.id, user]));
+    const isTechnicalUser = (userId: string, displayName?: string | null) => {
+      const authUser = authUserById.get(userId);
+      if (authUser?.user_metadata?.holding_chat === true || authUser?.user_metadata?.holding_support === true) return true;
+      if (isTechnicalChatEmail(authUser?.email)) return true;
+      if (isTechnicalChatEmail(displayName)) return true;
+      return false;
+    };
+
+    const tenantNameById = new Map((users || []).map((user) => {
+      const technical = isTechnicalUser(user.user_id, user.nome_exibicao);
+      const label = technical
+        ? formatTechnicalLabel(authUserById.get(user.user_id), user.nome_exibicao)
+        : (user.nome_exibicao || 'Usuario do tenant');
+      return [user.user_id, label];
+    }));
+
+    const visibleUsers = (users || []).filter((user) => !isTechnicalUser(user.user_id, user.nome_exibicao));
+
     const ownConversations = conversationsWithParticipants
       .filter((conversation) => (conversation.participants || []).some((participant) => participant.user_id === identity.id))
       .map((conversation) => {
@@ -200,20 +242,24 @@ export async function GET(req: Request) {
         const lastReadAt = ownParticipant?.last_read_at ? new Date(ownParticipant.last_read_at).getTime() : 0;
         const messageList = (conversationMessages || []).filter((message) => message.conversation_id === conversation.id);
         const unreadCount = messageList.filter((message) => message.sender_id !== identity.id && new Date(message.created_at).getTime() > lastReadAt).length;
+        const rawTitle = otherParticipant
+          ? (tenantNameById.get(otherParticipant.user_id) || formatTechnicalLabel(authUserById.get(otherParticipant.user_id), conversation.titulo))
+          : conversation.titulo;
+        const cleanTitle = isTechnicalChatEmail(rawTitle) ? 'Suporte 791' : rawTitle;
         return {
           ...conversation,
-          titulo: otherParticipant ? tenantNameById.get(otherParticipant.user_id) || conversation.titulo : conversation.titulo,
+          titulo: cleanTitle,
           unread_count: unreadCount,
           last_message: messageList.at(-1) || null,
         };
       });
-    const relevantIds = new Set([identity.id, ...(users || []).map((user) => user.user_id)]);
+    const relevantIds = new Set([identity.id, ...visibleUsers.map((user) => user.user_id)]);
     const presence = (authUsers.data.users || []).filter((user) => relevantIds.has(user.id)).map((user) => ({
       user_id: user.id,
       status: resolvePresence(user),
       updated_at: user.user_metadata?.internal_chat_last_activity_at || user.updated_at,
     }));
-    return NextResponse.json({ tenant, currentUserId: identity.id, users: users || [], conversations: ownConversations, presence });
+    return NextResponse.json({ tenant, currentUserId: identity.id, users: visibleUsers, conversations: ownConversations, presence });
   } catch (error: unknown) {
     return NextResponse.json({ error: error instanceof Error ? error.message : 'Falha ao carregar chat.' }, { status: 500 });
   }

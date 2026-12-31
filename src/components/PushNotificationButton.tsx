@@ -246,7 +246,12 @@ export function PushNotificationButton() {
         setError('Nenhum aparelho recebeu o teste. Tente reativar.');
       }
     } catch (err: any) {
-      setError(err?.message || 'Erro ao enviar teste.');
+      const msg = String(err?.message || '');
+      if (delaySeconds > 0 && /load failed|failed to fetch|network|abort/i.test(msg)) {
+        setMessage('Teste disparado! O iOS pausou a tela enquanto travada, mas o alerta segue normalmente.');
+      } else {
+        setError(msg || 'Erro ao enviar teste.');
+      }
     } finally {
       setTesting(false);
     }

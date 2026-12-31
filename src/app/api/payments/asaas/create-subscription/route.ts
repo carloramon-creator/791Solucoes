@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import AsaasClient from '@/services/asaas-service';
 import { createClient } from '@supabase/supabase-js';
 import { authenticateHoldingAdmin } from '@/lib/holding-admin-auth';
+import { sendHoldingPushNotification } from '@/lib/holding-web-push';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -218,6 +219,19 @@ export async function POST(req: Request) {
       resultId = checkout.id;
       invoiceUrl = checkout.url || checkout.paymentUrl || checkout.invoiceUrl || checkout.link || ''; 
     }
+
+    const cycleLabel = cycle === 'YEARLY' ? 'Anual' : cycle === 'SEMIANNUALLY' ? 'Semestral' : 'Mensal';
+    const formattedTotal = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(effectiveTotal);
+    void sendHoldingPushNotification(
+      {
+        category: 'subscription',
+        title: 'Nova assinatura · 791 Glass',
+        body: `${customerName || customerEmail} · Plano ${cycleLabel} (${formattedTotal})`,
+        url: '/assinaturas',
+        tag: `sub-${resultId || tenantId}`,
+      },
+      { dedupeKey: `sub:${resultId || tenantId}`, dedupeTtlMs: 10 * 60 * 1000 }
+    );
 
     return NextResponse.json({ 
       success: true, 

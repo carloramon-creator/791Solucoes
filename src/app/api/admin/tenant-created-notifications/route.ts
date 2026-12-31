@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getGlassClient } from '@/lib/glass-client';
 import { authenticateHoldingAdmin } from '@/lib/holding-admin-auth';
 import { hasExplicitHoldingPermission } from '@/lib/holding-route-permissions';
+import { sendHoldingPushNotification } from '@/lib/holding-web-push';
 
 const NOTIFICATION_PERMISSION = 'action.assinaturas.new_tenant_notification';
 const json = (body: object, status = 200) => NextResponse.json(body, {
@@ -40,6 +41,21 @@ export async function GET(req: Request) {
     if (error) {
       console.error('[TENANT NOTIFICATIONS] Falha ao consultar o Glass.', { code: error.code });
       return json({ error: 'Não foi possível consultar novos tenants no Glass.' }, 503);
+    }
+
+    if (since && data && data.length > 0) {
+      const newest = data[0];
+      const name = newest.nome_fantasia || newest.nome || newest.slug || newest.email || 'Novo cliente';
+      void sendHoldingPushNotification(
+        {
+          category: 'subscription',
+          title: data.length === 1 ? 'Nova assinatura / cadastro · 791 Glass' : `${data.length} novos cadastros · 791 Glass`,
+          body: data.length === 1 ? name : `${name} e mais ${data.length - 1}`,
+          url: '/assinaturas',
+          tag: `new-tenant-${newest.id}`,
+        },
+        { dedupeKey: `new-tenant:${newest.id}`, dedupeTtlMs: 30 * 60 * 1000 }
+      );
     }
 
     return json({

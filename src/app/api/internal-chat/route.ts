@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'crypto';
 import { NextResponse } from 'next/server';
+import { sendHoldingPushNotification } from '@/lib/holding-web-push';
 import { authenticateHoldingAdmin } from '@/lib/holding-admin-auth';
 import { getGlassClient } from '@/lib/glass-client';
 import { isTenantChatEnabled } from '@/lib/tenant-chat-access';
@@ -340,6 +341,18 @@ export async function POST(req: Request) {
         const { error: attachmentError } = await glass.from('internal_chat_attachments').insert({ message_id: message.id, vidracaria_id: tenantId, storage_path: storagePath, file_name: attachment.name, content_type: attachment.type || null, size_bytes: attachment.size });
         if (attachmentError) return NextResponse.json({ error: attachmentError.message }, { status: 500 });
       }
+      const senderEmail = String(identity.user_metadata?.holding_email || '').trim().toLowerCase() || null;
+      void sendHoldingPushNotification(
+        {
+          category: 'chat',
+          title: 'Chat interno · Nova mensagem',
+          body: messageBody ? messageBody.slice(0, 120) : `Arquivo recebido: ${attachment?.name || 'anexo'}`,
+          url: '/',
+          tag: `chat-${conversationId}`,
+          excludeEmail: senderEmail,
+        },
+        { dedupeKey: `chat-msg:${message.id}` }
+      );
       return NextResponse.json({ ok: true });
     }
 

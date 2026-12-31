@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Menu, Search } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { createSupabaseBrowser } from '@/lib/supabase-browser';
+import { PushNotificationButton } from '@/components/PushNotificationButton';
 
 type TopbarUser = {
   name: string;
@@ -100,8 +101,9 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
         </button>
       </div>
 
-      <div className="flex items-center gap-3">
-        <div className="ml-2 h-8 w-8 overflow-hidden rounded-full border border-slate-200 bg-[#3b597b] text-[10px] font-black text-white cursor-pointer hover:opacity-80 transition-opacity flex items-center justify-center">
+      <div className="flex items-center gap-2 sm:gap-3">
+        <PushNotificationButton />
+        <div className="h-8 w-8 overflow-hidden rounded-full border border-slate-200 bg-[#3b597b] text-[10px] font-black text-white cursor-pointer hover:opacity-80 transition-opacity flex items-center justify-center">
           {user ? (
             user.avatarUrl ? (
               <img src={user.avatarUrl} alt={user.name || 'Perfil'} className="h-full w-full object-cover" />

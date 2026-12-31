@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { sendHoldingPushNotification } from '@/lib/holding-web-push';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateHoldingAdmin } from '@/lib/holding-admin-auth';
 import { randomUUID } from 'crypto';
@@ -158,7 +159,7 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
 
     const { data: currentTicket, error: ticketError } = await supabaseServer
       .from('support_tickets')
-      .select('id, status, first_response_at, resolved_at')
+      .select('id, protocol, status, first_response_at, resolved_at')
       .eq('id', ticketId)
       .single();
 
@@ -239,6 +240,18 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
     }
 
     const messagesWithAvatar = await withAttachmentUrl(await withAuthorAvatar([created]));
+
+    void sendHoldingPushNotification(
+      {
+        category: 'ticket',
+        title: `Ticket ${currentTicket.protocol || ''} · Nova resposta`,
+        body: `${authorName || authorEmail || 'Cliente'}: ${String(message || 'Arquivo anexado').slice(0, 120)}`,
+        url: '/suporte',
+        tag: `ticket-msg-${ticketId}`,
+        excludeEmail: origin === 'holding' ? auth.user.email : null,
+      },
+      { dedupeKey: `ticket-msg:${created.id}` }
+    );
 
     return NextResponse.json({
       ok: true,

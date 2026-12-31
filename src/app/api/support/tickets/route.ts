@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { sendHoldingPushNotification } from '@/lib/holding-web-push';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateHoldingAdmin } from '@/lib/holding-admin-auth';
 import { getUserSubjectIds } from '@/lib/holding-permissions';
@@ -486,6 +487,18 @@ export async function POST(req: NextRequest) {
         ? (assigneeMap.get(String(created.assigned_to_email).trim().toLowerCase()) ?? null)
         : null,
     };
+
+    void sendHoldingPushNotification(
+      {
+        category: 'ticket',
+        title: `Novo ticket · ${created.protocol || 'Suporte'}`,
+        body: `${created.tenant_name || created.tenant_slug || 'Cliente'}: ${created.title}`,
+        url: '/suporte',
+        tag: `ticket-${created.id}`,
+        excludeEmail: firstMessageOrigin === 'holding' ? auth.user.email : null,
+      },
+      { dedupeKey: `ticket-created:${created.id}` }
+    );
 
     return NextResponse.json({
       ok: true,

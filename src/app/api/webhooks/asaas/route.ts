@@ -5,6 +5,11 @@ import { fetchVerifiedAsaasPayment } from '@/lib/asaas-webhook-verify';
 import { createClient } from '@supabase/supabase-js';
 import { releaseOverageBlock } from '@/lib/overage-block';
 import { processWebsiteSubscriptionPayment } from '@/lib/website-subscriptions';
+import { sendHoldingPushNotification } from '@/lib/holding-web-push';
+
+function formatBrl(value: unknown) {
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value || 0));
+}
 
 export const maxDuration = 120;
 
@@ -55,6 +60,16 @@ export async function POST(req: Request) {
       payment = verified.payment;
       externalRef = payment.externalReference || '';
       if (await processWebsiteSubscriptionPayment(payment)) {
+        void sendHoldingPushNotification(
+          {
+            category: 'payment',
+            title: 'Pagamento de assinatura (Websites)',
+            body: `Recebido ${formatBrl(payment.value)} via ${payment.billingType === 'PIX' ? 'Pix' : payment.billingType === 'CREDIT_CARD' ? 'Cartão' : 'Boleto'}.`,
+            url: '/assinaturas/websites',
+            tag: `payment-${payment.id}`,
+          },
+          { dedupeKey: `payment:${payment.id}`, dedupeTtlMs: 30 * 60 * 1000 }
+        );
         return NextResponse.json({ received: true, provider: 'website_subscription' });
       }
       if (typeof externalRef === 'string' && externalRef.startsWith('website|')) {
@@ -108,6 +123,19 @@ export async function POST(req: Request) {
 
           if (error) console.error('[ASAAS WEBHOOK] Erro ao atualizar financeiro:', error.message);
 
+          void sendHoldingPushNotification(
+            {
+              category: 'payment',
+              title: String(existingMetadata.kind || '') === 'overage'
+                ? 'Pagamento de excedente confirmado'
+                : 'Pagamento financeiro confirmado',
+              body: `${formatBrl(financeRecord.value || payment.value)} recebido via ${payment.billingType === 'PIX' ? 'Pix' : payment.billingType === 'CREDIT_CARD' ? 'Cartão' : 'Boleto'}.`,
+              url: '/financeiro',
+              tag: `payment-${payment.id}`,
+            },
+            { dedupeKey: `payment:${payment.id}`, dedupeTtlMs: 30 * 60 * 1000 }
+          );
+
           if (String(existingMetadata.kind || '') === 'overage') {
             try {
               await releaseOverageBlock({ glassSupabase: glassService, recordId, status: 'paid' });
@@ -159,13 +187,25 @@ export async function POST(req: Request) {
       // CASO 2: Assinaturas SaaS (Glass/Barber)
       else if (externalRef.startsWith('glass|') || externalRef.startsWith('barber|')) {
         try {
+          const paymentMethod = payment.billingType === 'PIX' ? 'Pix' : (payment.billingType === 'CREDIT_CARD' ? 'Cartão' : 'Boleto');
           await PaymentProcessor.handlePaymentConfirmed({
             externalReference: externalRef,
             value: payment.value,
-            paymentMethod: payment.billingType === 'PIX' ? 'Pix' : (payment.billingType === 'CREDIT_CARD' ? 'Cartão' : 'Boleto'),
+            paymentMethod,
             bankId: 'Asaas',
             metadata: payment
           });
+          const saasLabel = externalRef.startsWith('barber|') ? '791 Barber' : '791 Glass';
+          void sendHoldingPushNotification(
+            {
+              category: 'payment',
+              title: `Pagamento de assinatura · ${saasLabel}`,
+              body: `${formatBrl(payment.value)} confirmado via ${paymentMethod}.`,
+              url: '/assinaturas',
+              tag: `payment-${payment.id}`,
+            },
+            { dedupeKey: `payment:${payment.id}`, dedupeTtlMs: 30 * 60 * 1000 }
+          );
         } catch (procErr: any) {
           console.error('[ASAAS WEBHOOK] Erro no PaymentProcessor:', procErr.message);
           // Retorna 200 mesmo com erro para Asaas não retentar em loop

@@ -1058,37 +1058,37 @@ export default function AssinaturasPage() {
   });
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500 pb-12">
+    <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-500 pb-8 sm:pb-12">
       
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800 tracking-tight uppercase flex items-center gap-2">
-            <Users className="text-[#3b597b]" size={24} />
-            Gestão de Assinaturas (Glass)
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-2xl font-bold text-slate-800 tracking-tight uppercase flex items-center gap-2">
+            <Users className="text-[#3b597b] shrink-0" size={22} />
+            <span className="truncate">Assinaturas (Glass)</span>
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5 sm:mt-1">
             Monitoramento centralizado de todas as vidraçarias cadastradas no SaaS.
           </p>
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:flex-wrap md:justify-end md:overflow-visible md:pb-0">
           <button
             onClick={async () => {
               setShowClosingPreviewModal(true);
               await fetchClosingPreview();
             }}
-            className="bg-white border border-emerald-200 text-emerald-700 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-emerald-50 transition-all"
+            className="shrink-0 bg-white border border-emerald-200 text-emerald-700 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 hover:bg-emerald-50 transition-all"
           >
-            <TrendingUp size={16} /> Previa de Fechamento
+            <TrendingUp size={15} /> Previa de Fechamento
           </button>
           <button
             type="button"
             onClick={() => router.push('/assinaturas/relatorio-consumo')}
-            className="bg-white border border-blue-200 text-blue-700 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-blue-50 transition-all"
+            className="shrink-0 bg-white border border-blue-200 text-blue-700 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 hover:bg-blue-50 transition-all"
           >
-            <FileSpreadsheet size={16} /> Relatório de Consumo
+            <FileSpreadsheet size={15} /> Relatório de Consumo
           </button>
-          <button type="button" onClick={() => router.push('/assinaturas/consumo-ia')} className="bg-white border border-blue-200 text-blue-700 px-4 py-2 rounded-lg text-sm font-bold hover:bg-blue-50">
+          <button type="button" onClick={() => router.push('/assinaturas/consumo-ia')} className="shrink-0 bg-white border border-blue-200 text-blue-700 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold hover:bg-blue-50">
             Consumo de IA
           </button>
           <button
@@ -1098,63 +1098,63 @@ export default function AssinaturasPage() {
                 await fetchGlassUsers();
               }
             }}
-            className="bg-white border border-blue-200 text-blue-700 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-blue-50 transition-all"
+            className="shrink-0 bg-white border border-blue-200 text-blue-700 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 hover:bg-blue-50 transition-all"
           >
-            <Users size={16} /> Usuarios do Glass
+            <Users size={15} /> Usuarios do Glass
           </button>
           <button
             onClick={() => {
               setShowAuthCleanupModal(true);
               setOrphanAuthUserId('');
             }}
-            className="bg-white border border-amber-200 text-amber-700 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-amber-50 transition-all"
+            className="shrink-0 bg-white border border-amber-200 text-amber-700 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 hover:bg-amber-50 transition-all"
           >
-            <Trash2 size={16} /> Remover Usuario Auth
+            <Trash2 size={15} /> Remover Auth
           </button>
           <button 
             onClick={() => fetchData()}
-            className="bg-white border border-slate-200 text-slate-600 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-slate-50 transition-all"
+            className="shrink-0 bg-white border border-slate-200 text-slate-600 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 hover:bg-slate-50 transition-all"
           >
-            <RefreshCw size={16} className={loading || usageLoading ? 'animate-spin' : ''} /> Sincronizar Agora
+            <RefreshCw size={15} className={loading || usageLoading ? 'animate-spin' : ''} /> Sincronizar
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-7 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">Clientes Monitorados</p>
-          <p className="mt-2 text-2xl font-black text-slate-800">{usageTotals?.tenants ?? tenants.length}</p>
-          <p className="text-[11px] text-slate-500 font-medium">Base total de vidraçarias</p>
+      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2.5 sm:gap-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 shadow-sm">
+          <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">Clientes</p>
+          <p className="mt-1.5 sm:mt-2 text-xl sm:text-2xl font-black text-slate-800">{usageTotals?.tenants ?? tenants.length}</p>
+          <p className="text-[10px] sm:text-[11px] text-slate-500 font-medium">Base de vidraçarias</p>
         </div>
-        <div className="bg-white border border-red-200 rounded-xl p-4 shadow-sm">
-          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-red-500">Excesso Sistema</p>
-          <p className="mt-2 text-2xl font-black text-red-700">{usageTotals?.usersExceeded ?? 0}</p>
-          <p className="text-[11px] text-red-600 font-medium">Acima do limite de usuários</p>
+        <div className="bg-white border border-red-200 rounded-xl p-3 sm:p-4 shadow-sm">
+          <p className="text-[10px] font-black uppercase tracking-[0.14em] text-red-500">Excesso Sistema</p>
+          <p className="mt-1.5 sm:mt-2 text-xl sm:text-2xl font-black text-red-700">{usageTotals?.usersExceeded ?? 0}</p>
+          <p className="text-[10px] sm:text-[11px] text-red-600 font-medium">Acima do limite</p>
         </div>
-        <div className="bg-white border border-amber-200 rounded-xl p-4 shadow-sm">
-          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-600">Excesso WhatsApp</p>
-          <p className="mt-2 text-2xl font-black text-amber-700">{usageTotals?.whatsappUsersExceeded ?? 0}</p>
-          <p className="text-[11px] text-amber-700 font-medium">Acima do limite de usuários WPP</p>
+        <div className="bg-white border border-amber-200 rounded-xl p-3 sm:p-4 shadow-sm">
+          <p className="text-[10px] font-black uppercase tracking-[0.14em] text-amber-600">Excesso WPP</p>
+          <p className="mt-1.5 sm:mt-2 text-xl sm:text-2xl font-black text-amber-700">{usageTotals?.whatsappUsersExceeded ?? 0}</p>
+          <p className="text-[10px] sm:text-[11px] text-amber-700 font-medium">Acima do limite WPP</p>
         </div>
-        <div className="bg-white border border-blue-200 rounded-xl p-4 shadow-sm">
-          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-blue-600">Mensagens no Ciclo</p>
-          <p className="mt-2 text-2xl font-black text-blue-700">{usageTotals?.messagesSent ?? 0}</p>
-          <p className="text-[11px] text-blue-600 font-medium">SAC • Marketing: {usageTotals?.marketingMessagesSent ?? 0}</p>
+        <div className="bg-white border border-blue-200 rounded-xl p-3 sm:p-4 shadow-sm">
+          <p className="text-[10px] font-black uppercase tracking-[0.14em] text-blue-600">Msgs no Ciclo</p>
+          <p className="mt-1.5 sm:mt-2 text-xl sm:text-2xl font-black text-blue-700">{usageTotals?.messagesSent ?? 0}</p>
+          <p className="text-[10px] sm:text-[11px] text-blue-600 font-medium">SAC • Mkt: {usageTotals?.marketingMessagesSent ?? 0}</p>
         </div>
-        <div className="bg-white border border-blue-200 rounded-xl p-4 shadow-sm">
-          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-blue-600">ConsultFlex Básica</p>
-          <p className="mt-2 text-2xl font-black text-blue-700">{usageTotals?.consultflexBasicSuccess ?? 0}</p>
-          <p className="text-[11px] text-blue-600 font-medium">Consultas com sucesso no período</p>
+        <div className="bg-white border border-blue-200 rounded-xl p-3 sm:p-4 shadow-sm">
+          <p className="text-[10px] font-black uppercase tracking-[0.14em] text-blue-600">CFX Básica</p>
+          <p className="mt-1.5 sm:mt-2 text-xl sm:text-2xl font-black text-blue-700">{usageTotals?.consultflexBasicSuccess ?? 0}</p>
+          <p className="text-[10px] sm:text-[11px] text-blue-600 font-medium">Com sucesso</p>
         </div>
-        <div className="bg-white border border-violet-200 rounded-xl p-4 shadow-sm">
-          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-violet-600">ConsultFlex Completa</p>
-          <p className="mt-2 text-2xl font-black text-violet-700">{usageTotals?.consultflexCompleteSuccess ?? 0}</p>
-          <p className="text-[11px] text-violet-600 font-medium">Consultas com sucesso no período</p>
+        <div className="bg-white border border-violet-200 rounded-xl p-3 sm:p-4 shadow-sm">
+          <p className="text-[10px] font-black uppercase tracking-[0.14em] text-violet-600">CFX Completa</p>
+          <p className="mt-1.5 sm:mt-2 text-xl sm:text-2xl font-black text-violet-700">{usageTotals?.consultflexCompleteSuccess ?? 0}</p>
+          <p className="text-[10px] sm:text-[11px] text-violet-600 font-medium">Com sucesso</p>
         </div>
-        <div className="bg-white border border-[#3b597b]/25 rounded-xl p-4 shadow-sm">
-          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#3b597b]">Excesso Estimado</p>
-          <p className="mt-2 text-xl font-black text-[#2f4a66]">{formatCurrency(usageTotals?.overageMonthly || 0)}</p>
-          <p className="text-[11px] text-[#3b597b] font-medium">Potencial adicional mensal</p>
+        <div className="col-span-2 md:col-span-2 xl:col-span-1 bg-white border border-[#3b597b]/25 rounded-xl p-3 sm:p-4 shadow-sm">
+          <p className="text-[10px] font-black uppercase tracking-[0.14em] text-[#3b597b]">Excesso Estimado</p>
+          <p className="mt-1.5 sm:mt-2 text-lg sm:text-xl font-black text-[#2f4a66]">{formatCurrency(usageTotals?.overageMonthly || 0)}</p>
+          <p className="text-[10px] sm:text-[11px] text-[#3b597b] font-medium">Adicional mensal</p>
         </div>
       </div>
 
@@ -1186,10 +1186,144 @@ export default function AssinaturasPage() {
         </div>
       )}
 
-      {/* Tabela de Assinaturas */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      {/* Lista Mobile de Assinaturas */}
+      <div className="space-y-3 md:hidden">
+        {loading ? (
+          <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center text-slate-400">
+            <RefreshCw className="animate-spin mx-auto mb-2" size={24} />
+            Carregando base de dados do Glass...
+          </div>
+        ) : filteredTenants.length === 0 ? (
+          <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center text-slate-400">
+            Nenhum cliente encontrado.
+          </div>
+        ) : (
+          sortedTenants.map((tenant) => {
+            const usage = usageByTenant[tenant.id];
+            const valorTotal = subscriptionValueOf(tenant);
+            const extras = Number(usage?.overage.values?.total || 0);
+
+            return (
+              <div key={tenant.id} className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/assinaturas/${tenant.id}`)}
+                    className="flex min-w-0 flex-1 items-start gap-2.5 text-left"
+                  >
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[#3b597b]">
+                      <Building2 size={17} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold text-slate-800">{tenant.nome}</p>
+                      <p className="truncate text-[11px] text-slate-500">
+                        /{tenant.slug} · {tenant.email || 'Sem e-mail'}
+                      </p>
+                      {sponsorMap[tenant.id] && (
+                        <p className="mt-0.5 text-[10px] font-black uppercase text-red-600">
+                          Patrocinado por {sponsorMap[tenant.id]}
+                        </p>
+                      )}
+                    </div>
+                  </button>
+                  <div className="shrink-0">{getStatusBadge(tenant)}</div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 rounded-lg bg-slate-50 p-2.5 text-center">
+                  <div>
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Assinatura</p>
+                    <p className="mt-0.5 text-xs font-black text-slate-800">
+                      {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valorTotal)}
+                    </p>
+                    <p className="text-[9px] font-bold uppercase text-slate-400">
+                      {tenant.ciclo_pagamento === 'annual' ? 'Anual' : tenant.ciclo_pagamento === 'semiannual' ? 'Semestral' : 'Mensal'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Vencimento</p>
+                    <div className="mt-0.5 flex justify-center">
+                      <GlassDueDateButton tenant={tenant} canEdit={canAdjustDueDate} onUpdated={(updated, message) => {
+                        setTenants((current) => current.map((item) => item.id === updated.id ? { ...item, ...updated, vencimento_assinatura: updated.vencimento_assinatura || undefined } : item));
+                        setDueDateNotice(message);
+                      }} />
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Extras</p>
+                    <button
+                      type="button"
+                      onClick={() => void openInvoiceHistory(tenant)}
+                      className={`mt-0.5 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-black ${extras > 0 ? 'bg-indigo-100 text-indigo-700' : 'text-slate-500'}`}
+                    >
+                      <FileText size={11} /> {formatCurrency(extras)}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/assinaturas/${tenant.id}`)}
+                    className="rounded-lg bg-[#3b597b]/10 px-3 py-1.5 text-[11px] font-bold text-[#3b597b]"
+                  >
+                    Abrir painel
+                  </button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => openChargeModal(tenant)}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-blue-50 hover:text-[#3b597b]"
+                      title="Emitir cobrança avulsa"
+                    >
+                      <Receipt size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void openInvoiceHistory(tenant)}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600"
+                      title="Faturas"
+                    >
+                      <FileText size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTenantReportTenant(tenant);
+                        setTenantReport(null);
+                        setTenantReportError('');
+                      }}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-emerald-50 hover:text-emerald-600"
+                      title="Relatório de uso"
+                    >
+                      <TrendingUp size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTenantToDelete(tenant);
+                        setDeleteConfirmInput('');
+                        setDeleteTenantConfirmInput('');
+                        setDeletePreview(null);
+                        setDeletePreviewError('');
+                        setIsLoadingDeletePreview(true);
+                      }}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-red-50 hover:text-red-600"
+                      title="Excluir definitivamente"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Tabela de Assinaturas (Tablet/Desktop) */}
+      <div className="hidden md:block bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full table-fixed text-left border-collapse">
+          <table className="w-full min-w-[880px] table-fixed text-left border-collapse">
             <colgroup>
               <col className="w-[38%]" />
               <col className="w-[10%]" />

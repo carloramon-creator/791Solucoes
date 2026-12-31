@@ -63,10 +63,15 @@ function HoldingLayout({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<any>(null);
   const [sponsorId, setSponsorId] = useState<string | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const toggleSidebar = () => {
     setSidebarCollapsed((current) => !current);
   };
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     // 1. Interceptação imediata de hash na montagem (para convites e recuperações de senha)
@@ -250,11 +255,16 @@ function HoldingLayout({ children }: { children: React.ReactNode }) {
 
   // Layout administrativo padrão
   return (
-    <div className="flex h-screen bg-[#f8fafc] text-slate-900 overflow-hidden w-full">
-      <Sidebar collapsed={sidebarCollapsed} onToggle={toggleSidebar} />
-      <div className="flex flex-1 flex-col h-full overflow-hidden">
-        <Topbar />
-        <main className="flex-1 overflow-y-auto p-6 lg:p-8 bg-[#f8fafc]">
+    <div className="flex h-[100dvh] bg-[#f8fafc] text-slate-900 overflow-hidden w-full">
+      <Sidebar
+        collapsed={sidebarCollapsed}
+        onToggle={toggleSidebar}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+      />
+      <div className="flex flex-1 min-w-0 flex-col h-full overflow-hidden">
+        <Topbar onOpenMobileMenu={() => setMobileMenuOpen(true)} />
+        <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden p-3 sm:p-5 lg:p-8 pb-24 lg:pb-8 bg-[#f8fafc]">
           {children}
         </main>
         <NewGlassTenantNotifications />

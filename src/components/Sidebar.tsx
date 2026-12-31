@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   LifeBuoy,
   Globe,
+  X,
 } from 'lucide-react';
 import { createSupabaseBrowser } from '@/lib/supabase-browser';
 
@@ -75,9 +76,19 @@ const navigationItems: NavItem[] = [
 type SidebarProps = {
   collapsed: boolean;
   onToggle: () => void;
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
 };
 
-export function Sidebar({ collapsed, onToggle }: SidebarProps) {
+const MOBILE_BOTTOM_ITEMS: Array<{ name: string; href: string; icon: any; resourceCode: string }> = [
+  { name: 'Painel', href: '/', icon: LayoutDashboard, resourceCode: 'menu.dashboard' },
+  { name: 'Assinaturas', href: '/assinaturas', icon: Users, resourceCode: 'menu.assinaturas' },
+  { name: 'Financeiro', href: '/financeiro', icon: Receipt, resourceCode: 'menu.financeiro' },
+  { name: 'Suporte', href: '/suporte', icon: LifeBuoy, resourceCode: 'menu.suporte' },
+  { name: 'Cupons', href: '/cupons', icon: Percent, resourceCode: 'menu.cupons' },
+];
+
+export function Sidebar({ collapsed, onToggle, mobileOpen = false, onCloseMobile }: SidebarProps) {
   const pathname = usePathname();
   const supabase = createSupabaseBrowser();
 
@@ -286,110 +297,194 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
 
   if (pathname === '/login') return null;
 
-  return (
-    <div className={`flex h-full shrink-0 flex-col border-r border-slate-200 bg-white transition-[width] duration-200 ease-out ${collapsed ? 'w-[72px]' : 'w-[260px]'}`}>
-      <div className="relative flex h-20 shrink-0 items-center justify-center border-b border-slate-100 px-4">
-        <Link href="/" className={`flex items-center justify-center text-lg font-bold text-slate-800 transition-opacity hover:opacity-80 ${collapsed ? 'pointer-events-none opacity-0' : 'opacity-100'}`}>
-          <img src="/logo.png" alt="791 Soluções" className="h-[40px] w-auto max-w-[200px] object-contain" />
-        </Link>
-        <button
-          aria-label={collapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
-          className={`absolute z-20 flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition-colors hover:text-slate-700 ${collapsed ? '-right-4 border border-slate-200 bg-white shadow-md' : 'right-3 hover:bg-slate-100'}`}
-          onClick={onToggle}
-          title={collapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
-          type="button"
-        >
-          {collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
-        </button>
-      </div>
+  const visibleBottomItems = MOBILE_BOTTOM_ITEMS.filter((item) => canAccess(item.resourceCode));
 
-      <div className="flex-1 overflow-y-auto py-4">
-        <nav className={`flex flex-col gap-1 ${collapsed ? 'px-2' : 'px-3'}`}>
-          {visibleItems.map((item) => {
-            const Icon = item.icon;
-            const visibleSubItems = item.subItems?.filter((sub) => canAccess(sub.resourceCode));
-            const hasVisibleSubItems = Boolean(visibleSubItems?.length);
-            const isActive = pathname === item.href || Boolean(visibleSubItems?.some((sub) => pathname.startsWith(sub.href)));
-            const isOpen = openMenus[item.name];
+  const renderSidebarContent = (isMobileDrawer: boolean) => {
+    const isCollapsed = isMobileDrawer ? false : collapsed;
+    return (
+      <>
+        <div className="relative flex h-16 lg:h-20 shrink-0 items-center justify-center border-b border-slate-100 px-4">
+          <Link
+            href="/"
+            onClick={() => isMobileDrawer && onCloseMobile?.()}
+            className={`flex items-center justify-center text-lg font-bold text-slate-800 transition-opacity hover:opacity-80 ${isCollapsed ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
+          >
+            <img src="/logo.png" alt="791 Soluções" className="h-[34px] lg:h-[40px] w-auto max-w-[180px] lg:max-w-[200px] object-contain" />
+          </Link>
+          {isMobileDrawer ? (
+            <button
+              aria-label="Fechar menu"
+              className="absolute right-3 z-20 flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
+              onClick={onCloseMobile}
+              type="button"
+            >
+              <X size={20} />
+            </button>
+          ) : (
+            <button
+              aria-label={isCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
+              className={`absolute z-20 flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition-colors hover:text-slate-700 ${isCollapsed ? '-right-4 border border-slate-200 bg-white shadow-md' : 'right-3 hover:bg-slate-100'}`}
+              onClick={onToggle}
+              title={isCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
+              type="button"
+            >
+              {isCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
+            </button>
+          )}
+        </div>
 
-            return (
-              <div key={item.name} className="flex flex-col">
-                <Link
-                  href={item.href}
-                  target={item.newTab ? '_blank' : undefined}
-                  rel={item.newTab ? 'noopener noreferrer' : undefined}
-                  aria-label={item.newTab ? `${item.name} (nova aba)` : undefined}
-                  onClick={(e) => toggleMenu(e, item.name, hasVisibleSubItems)}
-                  className={`group flex items-center rounded-md py-2.5 text-sm font-medium transition-all ${collapsed ? 'justify-center px-0' : 'justify-between px-3'} ${
-                    isActive ? 'bg-[#3b597b] text-white' : 'text-slate-500 hover:bg-slate-50'
-                  }`}
-                  title={collapsed ? item.name : undefined}
-                >
-                  <div className={`flex items-center ${collapsed ? 'justify-center' : 'gap-3'}`}>
-                    <Icon size={18} className={isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-600'} />
-                    <span className={`${collapsed ? 'hidden' : ''} ${!isActive && item.name === item.name.toUpperCase() ? 'text-xs font-semibold tracking-wider' : ''}`}>
-                      {item.name}
-                    </span>
-                    {item.href === '/suporte' && newAssignedTicketCount > 0 && (
-                      <span className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-black ${
-                        `${collapsed ? 'absolute ml-5 -mt-5' : ''} ${isActive ? 'bg-red-500 text-white' : 'bg-red-100 text-red-700'}`
-                      }`}>
-                        {newAssignedTicketCount}
+        <div className="flex-1 overflow-y-auto py-4">
+          <nav className={`flex flex-col gap-1 ${isCollapsed ? 'px-2' : 'px-3'}`}>
+            {visibleItems.map((item) => {
+              const Icon = item.icon;
+              const visibleSubItems = item.subItems?.filter((sub) => canAccess(sub.resourceCode));
+              const hasVisibleSubItems = Boolean(visibleSubItems?.length);
+              const isActive = pathname === item.href || Boolean(visibleSubItems?.some((sub) => pathname.startsWith(sub.href)));
+              const isOpen = openMenus[item.name];
+
+              return (
+                <div key={item.name} className="flex flex-col">
+                  <Link
+                    href={item.href}
+                    target={item.newTab ? '_blank' : undefined}
+                    rel={item.newTab ? 'noopener noreferrer' : undefined}
+                    aria-label={item.newTab ? `${item.name} (nova aba)` : undefined}
+                    onClick={(e) => {
+                      if (hasVisibleSubItems) {
+                        toggleMenu(e, item.name, hasVisibleSubItems);
+                      } else if (isMobileDrawer) {
+                        onCloseMobile?.();
+                      }
+                    }}
+                    className={`group flex items-center rounded-md py-2.5 text-sm font-medium transition-all ${isCollapsed ? 'justify-center px-0' : 'justify-between px-3'} ${
+                      isActive ? 'bg-[#3b597b] text-white' : 'text-slate-500 hover:bg-slate-50'
+                    }`}
+                    title={isCollapsed ? item.name : undefined}
+                  >
+                    <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-3'}`}>
+                      <Icon size={18} className={isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-600'} />
+                      <span className={`${isCollapsed ? 'hidden' : ''} ${!isActive && item.name === item.name.toUpperCase() ? 'text-xs font-semibold tracking-wider' : ''}`}>
+                        {item.name}
                       </span>
+                      {item.href === '/suporte' && newAssignedTicketCount > 0 && (
+                        <span className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-black ${
+                          `${isCollapsed ? 'absolute ml-5 -mt-5' : ''} ${isActive ? 'bg-red-500 text-white' : 'bg-red-100 text-red-700'}`
+                        }`}>
+                          {newAssignedTicketCount}
+                        </span>
+                      )}
+                    </div>
+
+                    {!isCollapsed && item.hasSubmenu && hasVisibleSubItems && (
+                      isOpen ? <ChevronDown size={16} className={isActive ? 'text-white/70' : 'text-slate-400'} /> : <ChevronRight size={16} className={isActive ? 'text-white/70' : 'text-slate-300'} />
                     )}
-                  </div>
+                  </Link>
 
-                  {!collapsed && item.hasSubmenu && hasVisibleSubItems && (
-                    isOpen ? <ChevronDown size={16} className={isActive ? 'text-white/70' : 'text-slate-400'} /> : <ChevronRight size={16} className={isActive ? 'text-white/70' : 'text-slate-300'} />
+                  {!isCollapsed && visibleSubItems && isOpen && (
+                    <div className="mt-1 flex flex-col gap-1 pb-2 pl-10 pr-2">
+                      {visibleSubItems.map((subItem) => {
+                        const isSubActive = pathname === subItem.href;
+                        return (
+                          <Link
+                            key={subItem.name}
+                            href={subItem.href}
+                            onClick={() => isMobileDrawer && onCloseMobile?.()}
+                            className={`rounded-md px-3 py-2 text-xs font-medium transition-all ${
+                              isSubActive ? 'bg-slate-100 font-bold text-[#3b597b]' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'
+                            }`}
+                          >
+                            • {subItem.name}
+                          </Link>
+                        );
+                      })}
+                    </div>
                   )}
-                </Link>
+                </div>
+              );
+            })}
+          </nav>
+        </div>
 
-                {!collapsed && visibleSubItems && isOpen && (
-                  <div className="mt-1 flex flex-col gap-1 pb-2 pl-10 pr-2">
-                    {visibleSubItems.map((subItem) => {
-                      const isSubActive = pathname === subItem.href;
-                      return (
-                        <Link
-                          key={subItem.name}
-                          href={subItem.href}
-                          className={`rounded-md px-3 py-2 text-xs font-medium transition-all ${
-                            isSubActive ? 'bg-slate-100 font-bold text-[#3b597b]' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'
-                          }`}
-                        >
-                          • {subItem.name}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+        <div className={`border-t border-slate-100 ${isCollapsed ? 'p-3' : 'p-4'} ${isMobileDrawer ? 'pb-safe' : ''}`}>
+          <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-3'}`}>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#3b597b] text-[11px] font-black text-white">
+              {displayName.slice(0, 2).toUpperCase()}
+            </div>
+            <div className={`flex min-w-0 flex-1 flex-col overflow-hidden ${isCollapsed ? 'hidden' : ''}`}>
+              <span className="truncate text-xs font-bold uppercase text-slate-700">
+                {displayName} <span className="text-green-500">●</span>
+              </span>
+              <span className="truncate text-[10px] text-slate-500">{displayEmail}</span>
+            </div>
+            <button
+              onClick={handleLogout}
+              disabled={loggingOut}
+              title="Sair do sistema"
+              className={`shrink-0 rounded-md p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500 ${isCollapsed ? 'hidden' : ''}`}
+              type="button"
+            >
+              {loggingOut ? <Loader2 size={16} className="animate-spin" /> : <LogOut size={16} />}
+            </button>
+          </div>
+        </div>
+      </>
+    );
+  };
+
+  return (
+    <>
+      {/* Desktop Sidebar */}
+      <aside className={`hidden lg:flex h-full shrink-0 flex-col border-r border-slate-200 bg-white transition-[width] duration-200 ease-out ${collapsed ? 'w-[72px]' : 'w-[260px]'}`}>
+        {renderSidebarContent(false)}
+      </aside>
+
+      {/* Mobile/Tablet Drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-[160] flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px]"
+            onClick={onCloseMobile}
+            aria-hidden="true"
+          />
+          <aside className="relative z-10 flex h-full w-[min(280px,84vw)] flex-col border-r border-slate-200 bg-white shadow-2xl pt-safe">
+            {renderSidebarContent(true)}
+          </aside>
+        </div>
+      )}
+
+      {/* Mobile/Tablet Bottom Navigation */}
+      {visibleBottomItems.length > 0 && (
+        <nav
+          aria-label="Navegação rápida"
+          className="fixed bottom-0 left-0 right-0 z-[110] flex lg:hidden items-center justify-around border-t border-slate-200 bg-white/95 backdrop-blur-md px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(15,23,42,0.06)]"
+        >
+          {visibleBottomItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = item.href === '/'
+              ? pathname === '/'
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-[10px] font-bold transition-colors ${
+                  isActive ? 'text-[#3b597b]' : 'text-slate-400 active:text-slate-700'
+                }`}
+              >
+                <div className={`relative flex h-7 w-10 items-center justify-center rounded-full transition-colors ${isActive ? 'bg-[#3b597b]/12' : ''}`}>
+                  <Icon size={18} strokeWidth={isActive ? 2.4 : 2} />
+                  {item.href === '/suporte' && newAssignedTicketCount > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-black text-white">
+                      {newAssignedTicketCount > 99 ? '99+' : newAssignedTicketCount}
+                    </span>
+                  )}
+                </div>
+                <span className="truncate max-w-full px-0.5">{item.name}</span>
+              </Link>
             );
           })}
         </nav>
-      </div>
-
-      <div className={`border-t border-slate-100 ${collapsed ? 'p-3' : 'p-4'}`}>
-        <div className={`flex items-center ${collapsed ? 'justify-center' : 'gap-3'}`}>
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#3b597b] text-[11px] font-black text-white">
-            {displayName.slice(0, 2).toUpperCase()}
-          </div>
-          <div className={`flex min-w-0 flex-1 flex-col overflow-hidden ${collapsed ? 'hidden' : ''}`}>
-            <span className="truncate text-xs font-bold uppercase text-slate-700">
-              {displayName} <span className="text-green-500">●</span>
-            </span>
-            <span className="truncate text-[10px] text-slate-500">{displayEmail}</span>
-          </div>
-          <button
-            onClick={handleLogout}
-            disabled={loggingOut}
-            title="Sair do sistema"
-            className={`shrink-0 rounded-md p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500 ${collapsed ? 'hidden' : ''}`}
-            type="button"
-          >
-            {loggingOut ? <Loader2 size={16} className="animate-spin" /> : <LogOut size={16} />}
-          </button>
-        </div>
-      </div>
-    </div>
+      )}
+    </>
   );
 }

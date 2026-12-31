@@ -822,18 +822,18 @@ export default function SuportePage() {
   }
 
   return (
-    <div className="space-y-6 pb-10 animate-in fade-in duration-500">
+    <div className="space-y-4 sm:space-y-6 pb-8 sm:pb-10 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800 tracking-tight uppercase flex items-center gap-2">
-            <LifeBuoy className="text-[#3b597b]" size={24} />
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-2xl font-bold text-slate-800 tracking-tight uppercase flex items-center gap-2">
+            <LifeBuoy className="text-[#3b597b] shrink-0" size={22} />
             Suporte Holding
           </h1>
-          <p className="text-sm text-slate-500 mt-1">Filas Novo, Meus, Atrasado e Concluido com operacao centralizada.</p>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5 sm:mt-1">Filas Novo, Meus, Atrasado e Concluido com operacao centralizada.</p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-full border border-slate-200 bg-white overflow-hidden flex items-center justify-center text-[11px] font-bold text-slate-700">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="hidden sm:flex w-9 h-9 rounded-full border border-slate-200 bg-white overflow-hidden items-center justify-center text-[11px] font-bold text-slate-700">
             {currentUserTeamMember?.avatarUrl ? (
               <img src={currentUserTeamMember.avatarUrl} alt="Usuario logado" className="w-full h-full object-cover" />
             ) : (
@@ -850,7 +850,7 @@ export default function SuportePage() {
           )}
           <button
             onClick={() => setShowNewTicket((prev) => !prev)}
-            className="px-3 py-2 text-xs font-bold uppercase tracking-wider rounded-lg bg-[#3b597b] text-white hover:bg-[#2e4763]"
+            className="flex-1 sm:flex-none justify-center px-3 py-2 text-xs font-bold uppercase tracking-wider rounded-lg bg-[#3b597b] text-white hover:bg-[#2e4763]"
           >
             Novo Ticket
           </button>
@@ -876,7 +876,7 @@ export default function SuportePage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 xl:grid-cols-5 gap-3">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:grid sm:grid-cols-3 xl:grid-cols-5 sm:gap-3 sm:overflow-visible sm:pb-0">
         {QUEUE_META.map((item) => {
           const Icon = item.icon;
           const active = queue === item.key;
@@ -884,19 +884,22 @@ export default function SuportePage() {
           return (
             <button
               key={item.key}
-              onClick={() => setQueue(item.key)}
-              className={`rounded-xl border px-4 py-3 text-left transition-all ${
+              onClick={() => {
+                setQueue(item.key);
+                setSelectedTicketId('');
+              }}
+              className={`shrink-0 min-w-[132px] sm:min-w-0 rounded-xl border px-3.5 sm:px-4 py-2.5 sm:py-3 text-left transition-all ${
                 active
                   ? 'bg-[#3b597b] border-[#3b597b] text-white shadow-sm'
                   : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
               }`}
             >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider">
                   <Icon size={14} />
                   {item.label}
                 </div>
-                <span className="text-lg font-black">{count}</span>
+                <span className="text-base sm:text-lg font-black">{count}</span>
               </div>
             </button>
           );
@@ -1181,13 +1184,13 @@ export default function SuportePage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,0.45fr)_minmax(0,0.55fr)]">
-        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-[minmax(0,0.45fr)_minmax(0,0.55fr)]">
+        <div className={`bg-white border border-slate-200 rounded-2xl overflow-hidden ${selectedTicket ? 'hidden xl:block' : 'block'}`}>
           <div className="px-4 py-3 border-b border-slate-100 text-xs font-bold uppercase tracking-wider text-slate-500">
             Tickets da fila
           </div>
 
-          <div className="max-h-[70vh] overflow-y-auto divide-y divide-slate-100">
+          <div className="max-h-[65dvh] xl:max-h-[70vh] overflow-y-auto divide-y divide-slate-100">
             {queueLoading ? (
               <div className="py-12 flex justify-center"><Loader2 className="animate-spin text-slate-400" /></div>
             ) : filteredTickets.length === 0 ? (
@@ -1203,17 +1206,17 @@ export default function SuportePage() {
                 >
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-[#3b597b]">{ticket.protocol}</span>
-                    <span className="text-[13px] text-black">{new Date(ticket.created_at).toLocaleDateString('pt-BR')}</span>
+                    <span className="text-xs sm:text-[13px] text-black">{new Date(ticket.created_at).toLocaleDateString('pt-BR')}</span>
                   </div>
-                  <div className="text-[17px] font-semibold text-black mt-1 line-clamp-1">{ticket.title}</div>
+                  <div className="text-[15px] sm:text-[17px] font-semibold text-black mt-1 line-clamp-2 sm:line-clamp-1">{ticket.title}</div>
                   <div className="text-xs text-black mt-1 line-clamp-1">
                     {(ticket.tenant_name || ticket.tenant_slug)} • {ticket.subject?.name || 'Sem assunto'}
                   </div>
-                  <div className="mt-2 flex items-center gap-2 flex-wrap">
+                  <div className="mt-2 flex items-center gap-1.5 sm:gap-2 flex-wrap">
                     <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">{formatTicketStatus(ticket.status)}</span>
                     <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold uppercase">{formatTicketPriority(ticket.priority)}</span>
                     {ticket.assigned_to_email && (
-                      <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold">{ticket.assigned_to_email}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold truncate max-w-[200px]">{ticket.assigned_to_email}</span>
                     )}
                   </div>
                 </button>
@@ -1222,34 +1225,43 @@ export default function SuportePage() {
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+        <div className={`bg-white border border-slate-200 rounded-2xl overflow-hidden ${selectedTicket ? 'block' : 'hidden xl:block'}`}>
           {!selectedTicket ? (
-            <div className="h-full min-h-[320px]" />
+            <div className="h-full min-h-[320px] flex items-center justify-center text-xs text-slate-400">
+              Selecione um ticket para visualizar
+            </div>
           ) : (
-            <div className="flex flex-col h-full max-h-[70vh]">
-              <div className="px-4 py-3 border-b border-slate-100 space-y-2">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
+            <div className="flex flex-col h-full xl:max-h-[70vh]">
+              <div className="px-3.5 sm:px-4 py-3 border-b border-slate-100 space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedTicketId('')}
+                  className="inline-flex xl:hidden items-center gap-1 text-xs font-bold text-[#3b597b] hover:underline"
+                >
+                  ← Voltar para a fila
+                </button>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="min-w-0">
                     <div className="text-[11px] font-bold uppercase tracking-wider text-[#3b597b]">{selectedTicket.protocol}</div>
-                    <div className="text-[17px] font-bold text-slate-800">{selectedTicket.title}</div>
+                    <div className="text-base sm:text-[17px] font-bold text-slate-800">{selectedTicket.title}</div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     {can('action.support.investigate_tenant') && (
                       <button
                         onClick={handleStartTenantInvestigation}
                         disabled={startingInvestigation}
-                        className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider hover:bg-blue-100 disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-[11px] sm:text-xs font-bold uppercase tracking-wider hover:bg-blue-100 disabled:opacity-50"
                         title="Abre uma sessao temporaria somente leitura para este cliente"
                       >
                         {startingInvestigation ? <Loader2 className="animate-spin" size={14} /> : <Monitor size={14} />}
-                        {startingInvestigation ? 'Iniciando...' : 'Investigar cliente'}
+                        {startingInvestigation ? 'Iniciando...' : 'Investigar'}
                       </button>
                     )}
                     {!['resolved', 'closed'].includes(selectedTicket.status) && (
                       <button
                         onClick={handleConcludeTicket}
                         disabled={concludingTicket}
-                        className="px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold uppercase tracking-wider hover:bg-emerald-100 disabled:opacity-50"
+                        className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] sm:text-xs font-bold uppercase tracking-wider hover:bg-emerald-100 disabled:opacity-50"
                       >
                         {concludingTicket ? 'Concluindo...' : 'Concluir'}
                       </button>
@@ -1258,7 +1270,7 @@ export default function SuportePage() {
                       <button
                         onClick={handleDeleteTicket}
                         disabled={deletingTicket}
-                        className="px-3 py-2 rounded-lg border border-red-200 bg-red-50 text-red-700 text-xs font-bold uppercase tracking-wider hover:bg-red-100 disabled:opacity-50"
+                        className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-red-200 bg-red-50 text-red-700 text-[11px] sm:text-xs font-bold uppercase tracking-wider hover:bg-red-100 disabled:opacity-50"
                       >
                         {deletingTicket ? 'Excluindo...' : 'Excluir'}
                       </button>
@@ -1266,7 +1278,7 @@ export default function SuportePage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   <div className="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
                     {formatTicketStatus(editState.status)}
                   </div>

@@ -135,22 +135,22 @@ export default function CuponsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[1200px] space-y-8 animate-in fade-in duration-500 pb-12">
+    <div className="mx-auto max-w-[1200px] space-y-5 sm:space-y-8 animate-in fade-in duration-500 pb-8 sm:pb-12">
       
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 tracking-tight uppercase flex items-center gap-2">
-            <Ticket className="text-[#3b597b]" size={24} />
+          <h1 className="text-lg sm:text-2xl font-bold text-slate-800 tracking-tight uppercase flex items-center gap-2">
+            <Ticket className="text-[#3b597b] shrink-0" size={22} />
             Gestão de Cupons
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5 sm:mt-1">
             Crie e gerencie códigos de desconto para o 791glass e 791barber.
           </p>
         </div>
         <button 
           onClick={() => setShowAddModal(true)}
-          className="bg-[#3b597b] hover:bg-[#2e4763] text-white px-5 py-2.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all shadow-md hover:scale-[1.02] active:scale-[0.98]"
+          className="w-full md:w-auto justify-center bg-[#3b597b] hover:bg-[#2e4763] text-white px-5 py-2.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all shadow-md hover:scale-[1.02] active:scale-[0.98]"
         >
           <Plus size={18} /> CRIAR NOVO CUPOM
         </button>
@@ -254,16 +254,16 @@ export default function CuponsPage() {
 
       {/* Modal de Adicionar Cupom */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-slate-100 bg-slate-50/50">
-              <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+        <div className="fixed inset-0 z-[170] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl shadow-2xl pb-safe animate-in zoom-in-95 duration-200">
+            <div className="sticky top-0 z-10 p-4 sm:p-6 border-b border-slate-100 bg-slate-50/95 backdrop-blur-sm">
+              <h3 className="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
                 <Plus className="text-[#3b597b]" size={20} />
                 NOVO CUPOM DE DESCONTO
               </h3>
             </div>
             
-            <form onSubmit={handleAddCoupon} className="p-6 space-y-5">
+            <form onSubmit={handleAddCoupon} className="p-4 sm:p-6 space-y-4 sm:space-y-5">
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">Código do Cupom</label>
                 <input 

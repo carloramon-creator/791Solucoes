@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
+import Link from 'next/link';
+import { Menu, Search } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { createSupabaseBrowser } from '@/lib/supabase-browser';
 
@@ -11,7 +12,11 @@ type TopbarUser = {
   avatarUrl: string | null;
 };
 
-export function Topbar() {
+type TopbarProps = {
+  onOpenMobileMenu?: () => void;
+};
+
+export function Topbar({ onOpenMobileMenu }: TopbarProps) {
   const pathname = usePathname();
   const supabase = createSupabaseBrowser();
   const [user, setUser] = useState<TopbarUser | null>(null);
@@ -75,9 +80,22 @@ export function Topbar() {
   if (pathname === '/login') return null;
 
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-6">
-      <div className="flex items-center text-sm text-slate-500">
-        <button className="mr-4 text-slate-400 hover:text-slate-600">
+    <header className="flex h-14 lg:h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-3 sm:px-6 pt-safe">
+      <div className="flex items-center gap-2 text-sm text-slate-500">
+        {onOpenMobileMenu && (
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            aria-label="Abrir menu"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 lg:hidden"
+          >
+            <Menu size={22} />
+          </button>
+        )}
+        <Link href="/" className="flex items-center lg:hidden">
+          <img src="/logo.png" alt="791 Soluções" className="h-7 w-auto object-contain" />
+        </Link>
+        <button className="hidden lg:inline-flex mr-4 text-slate-400 hover:text-slate-600">
           <Search size={20} />
         </button>
       </div>

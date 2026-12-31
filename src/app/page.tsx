@@ -457,21 +457,21 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="mx-auto max-w-[1600px] space-y-3 animate-in fade-in duration-500 px-1 xl:px-2">
+    <div className="mx-auto max-w-[1600px] space-y-3 animate-in fade-in duration-500 px-0 sm:px-1 xl:px-2">
       {/* Header com foto do usuário */}
-      <div className="mb-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-[12px] text-[#3b597b] font-medium">Bem-vindo, {userProfile?.email?.split('@')[0]?.toUpperCase() || 'ADMINISTRADOR'}</p>
-            <div className="flex items-center gap-2.5 mt-1.5">
-              <div className="p-2 bg-white rounded-md shadow-sm border border-slate-200">
-                <Building2 size={20} className="text-[#3b597b]" />
+      <div className="mb-3 sm:mb-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] sm:text-[12px] text-[#3b597b] font-medium truncate">Bem-vindo, {userProfile?.email?.split('@')[0]?.toUpperCase() || 'ADMINISTRADOR'}</p>
+            <div className="flex items-center gap-2 sm:gap-2.5 mt-1 sm:mt-1.5">
+              <div className="p-1.5 sm:p-2 bg-white rounded-md shadow-sm border border-slate-200 shrink-0">
+                <Building2 size={18} className="text-[#3b597b] sm:w-5 sm:h-5" />
               </div>
-              <h1 className="text-[28px] leading-none font-bold text-slate-800 tracking-tight uppercase">791 SOLUÇÕES - HOLDING</h1>
+              <h1 className="text-lg sm:text-2xl lg:text-[28px] leading-tight font-bold text-slate-800 tracking-tight uppercase truncate">791 SOLUÇÕES - HOLDING</h1>
             </div>
           </div>
           {/* Avatar do usuário no topo direito */}
-          <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-3 shrink-0">
             <div className="text-right">
               <p className="text-sm font-semibold text-slate-800">{userProfile?.email?.split('@')[0] || 'Admin'}</p>
               <p className="text-[11px] text-slate-500">{userProfile?.email || 'carregando...'}</p>
@@ -491,49 +491,51 @@ export default function Dashboard() {
         </div>
 
         {/* Filtros de período em botões */}
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          {periods.map((period) => (
-            <button
-              key={period}
-              onClick={() => {
-                setSelectedPeriod(period);
-                setDateRange(getPeriodRange(period));
-              }}
-              className={`px-3 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider transition-all ${
-                selectedPeriod === period
-                  ? 'bg-[#3b597b] text-white shadow-md'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
-            >
-              {getPeriodLabel(period)}
-            </button>
-          ))}
-          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-sm">
-            <div className="flex items-center gap-2">
-              <Calendar size={14} className="text-slate-400" />
+        <div className="mt-3 sm:mt-4 flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap">
+            {periods.map((period) => (
+              <button
+                key={period}
+                onClick={() => {
+                  setSelectedPeriod(period);
+                  setDateRange(getPeriodRange(period));
+                }}
+                className={`shrink-0 px-3 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider transition-all ${
+                  selectedPeriod === period
+                    ? 'bg-[#3b597b] text-white shadow-md'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {getPeriodLabel(period)}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 sm:px-3 py-2 shadow-sm">
+            <div className="col-span-2 sm:col-span-1 flex items-center gap-2">
+              <Calendar size={14} className="text-slate-400 shrink-0" />
               <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Intervalo aplicado</span>
             </div>
-            <label className="flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[10px] font-semibold text-slate-600">
-              <span>Inicial</span>
+            <label className="flex items-center justify-between sm:justify-start gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1.5 text-[10px] font-semibold text-slate-600 min-w-0">
+              <span className="shrink-0">De</span>
               <input
                 type="date"
                 value={dateRange.start}
                 onChange={(event) => setDateRange((current) => ({ ...current, start: event.target.value }))}
-                className="bg-transparent text-slate-700 outline-none"
+                className="bg-transparent text-slate-700 outline-none min-w-0 w-full text-[11px]"
               />
             </label>
-            <label className="flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[10px] font-semibold text-slate-600">
-              <span>Fim</span>
+            <label className="flex items-center justify-between sm:justify-start gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1.5 text-[10px] font-semibold text-slate-600 min-w-0">
+              <span className="shrink-0">Até</span>
               <input
                 type="date"
                 value={dateRange.end}
                 onChange={(event) => setDateRange((current) => ({ ...current, end: event.target.value }))}
-                className="bg-transparent text-slate-700 outline-none"
+                className="bg-transparent text-slate-700 outline-none min-w-0 w-full text-[11px]"
               />
             </label>
           </div>
-          <span className="px-2.5 py-1 rounded text-[10px] font-bold bg-[#6899c4] text-white tracking-wider">
-            {totals?.tenants || 0} LOJAS | DADOS AO VIVO | {formatDate(data?.generatedAt)}
+          <span className="self-start lg:self-auto px-2.5 py-1 rounded text-[10px] font-bold bg-[#6899c4] text-white tracking-wider">
+            {totals?.tenants || 0} LOJAS | AO VIVO | {formatDate(data?.generatedAt)}
           </span>
         </div>
       </div>
@@ -568,42 +570,42 @@ export default function Dashboard() {
       </div>
 
       {/* Linha 1: Stats principais */}
-      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="relative overflow-hidden rounded-xl bg-[#2e5e89] p-4 text-white shadow-sm flex flex-col justify-center min-h-[88px] hover:-translate-y-1 transition-transform cursor-pointer">
+      <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <div className="relative overflow-hidden rounded-xl bg-[#2e5e89] p-3.5 sm:p-4 text-white shadow-sm flex flex-col justify-center min-h-[82px] sm:min-h-[88px] hover:-translate-y-1 transition-transform cursor-pointer">
           <div className="relative z-10">
-            <div className="text-2xl font-bold tracking-tight">{totals?.tenants || 0}</div>
-            <div className="text-[11px] text-white/80 font-medium mt-1 uppercase tracking-wider">Lojas ativas</div>
+            <div className="text-xl sm:text-2xl font-bold tracking-tight">{totals?.tenants || 0}</div>
+            <div className="text-[10px] sm:text-[11px] text-white/80 font-medium mt-1 uppercase tracking-wider">Lojas ativas</div>
           </div>
-          <Building2 size={76} className="absolute -right-3 -bottom-3 text-white opacity-20" />
+          <Building2 size={64} className="absolute -right-3 -bottom-3 text-white opacity-20 sm:w-[76px] sm:h-[76px]" />
         </div>
 
-        <div className="relative overflow-hidden rounded-xl bg-[#528ebf] p-4 text-white shadow-sm flex flex-col justify-center min-h-[88px] hover:-translate-y-1 transition-transform cursor-pointer">
+        <div className="relative overflow-hidden rounded-xl bg-[#528ebf] p-3.5 sm:p-4 text-white shadow-sm flex flex-col justify-center min-h-[82px] sm:min-h-[88px] hover:-translate-y-1 transition-transform cursor-pointer">
           <div className="relative z-10">
-            <div className="text-2xl font-bold tracking-tight">{totals?.registeredUsers || 0}</div>
-            <div className="text-[11px] text-white/80 font-medium mt-1 uppercase tracking-wider">Usuários cadastrados</div>
+            <div className="text-xl sm:text-2xl font-bold tracking-tight">{totals?.registeredUsers || 0}</div>
+            <div className="text-[10px] sm:text-[11px] text-white/80 font-medium mt-1 uppercase tracking-wider">Usuários cadastrados</div>
           </div>
-          <Users size={76} className="absolute -right-3 -bottom-3 text-white opacity-20" />
+          <Users size={64} className="absolute -right-3 -bottom-3 text-white opacity-20 sm:w-[76px] sm:h-[76px]" />
         </div>
 
-        <div className="relative overflow-hidden rounded-xl bg-[#68a0c9] p-4 text-white shadow-sm flex flex-col justify-center min-h-[88px] hover:-translate-y-1 transition-transform cursor-pointer">
+        <div className="relative overflow-hidden rounded-xl bg-[#68a0c9] p-3.5 sm:p-4 text-white shadow-sm flex flex-col justify-center min-h-[82px] sm:min-h-[88px] hover:-translate-y-1 transition-transform cursor-pointer">
           <div className="relative z-10">
-            <div className="text-2xl font-bold tracking-tight">{totals?.messagesSent || 0}</div>
-            <div className="text-[11px] text-white/80 font-medium mt-1 uppercase tracking-wider">Mensagens WhatsApp</div>
+            <div className="text-xl sm:text-2xl font-bold tracking-tight">{totals?.messagesSent || 0}</div>
+            <div className="text-[10px] sm:text-[11px] text-white/80 font-medium mt-1 uppercase tracking-wider">Mensagens WhatsApp</div>
           </div>
-          <Zap size={76} className="absolute -right-3 -bottom-3 text-white opacity-20" />
+          <Zap size={64} className="absolute -right-3 -bottom-3 text-white opacity-20 sm:w-[76px] sm:h-[76px]" />
         </div>
 
-        <div className="relative overflow-hidden rounded-xl bg-[#cc3939] p-4 text-white shadow-sm flex flex-col justify-center min-h-[88px] hover:-translate-y-1 transition-transform cursor-pointer">
+        <div className="relative overflow-hidden rounded-xl bg-[#cc3939] p-3.5 sm:p-4 text-white shadow-sm flex flex-col justify-center min-h-[82px] sm:min-h-[88px] hover:-translate-y-1 transition-transform cursor-pointer">
           <div className="relative z-10">
-            <div className="text-2xl font-bold tracking-tight">{healthCount}</div>
-            <div className="text-[11px] text-white/80 font-medium mt-1 uppercase tracking-wider">Necessita revisão</div>
+            <div className="text-xl sm:text-2xl font-bold tracking-tight">{healthCount}</div>
+            <div className="text-[10px] sm:text-[11px] text-white/80 font-medium mt-1 uppercase tracking-wider">Necessita revisão</div>
           </div>
-          <AlertTriangle size={76} className="absolute -right-3 -bottom-3 text-white opacity-20" />
+          <AlertTriangle size={64} className="absolute -right-3 -bottom-3 text-white opacity-20 sm:w-[76px] sm:h-[76px]" />
         </div>
       </div>
 
       {/* Linha 2: Resumo operacional, período e financeiro */}
-      <div className="grid grid-cols-1 gap-3 mt-3 min-[1440px]:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 mt-3 md:grid-cols-2 xl:grid-cols-3">
         {/* Resumo Operacional */}
         <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col min-h-[188px]">
           <div className="flex items-center gap-2 text-slate-800 font-semibold text-[15px] mb-4">
@@ -796,20 +798,20 @@ export default function Dashboard() {
 
       {/* Modal para exibir detalhes */}
       {modal.type && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[80vh] overflow-auto">
-            <div className="sticky top-0 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-slate-800">
+        <div className="fixed inset-0 z-[170] bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-2xl sm:rounded-xl shadow-2xl max-w-2xl w-full max-h-[85dvh] overflow-auto pb-safe">
+            <div className="sticky top-0 bg-white border-b border-slate-200 px-4 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between">
+              <h3 className="text-base sm:text-lg font-bold text-slate-800 pr-2">
                 {modal.type === 'tickets' 
                   ? `Tickets - ${formatTicketQueueLabel(modal.subtype)}`
                   : `Financeiro - ${modal.subtype === 'saldo-atual' ? 'Saldo atual' : modal.subtype === 'contas-receber' ? 'Contas a receber' : 'Contas a pagar'}`
                 }
               </h3>
-              <button onClick={closeModal} className="p-1 hover:bg-slate-100 rounded-md transition-colors">
+              <button onClick={closeModal} className="p-1.5 hover:bg-slate-100 rounded-md transition-colors shrink-0">
                 <X size={20} className="text-slate-600" />
               </button>
             </div>
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               {modal.data && modal.data.length > 0 ? (
                 <div className="space-y-3">
                   {modal.type === 'financeiro' && modal.subtype === 'saldo-atual' ? (
@@ -858,8 +860,8 @@ export default function Dashboard() {
                       );
 
                       return (
-                        <div key={idx} className="border border-slate-200 rounded-lg px-3 py-2">
-                          <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] leading-tight min-[980px]:grid-cols-3">
+                        <div key={idx} className="border border-slate-200 rounded-lg px-3 py-2.5">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-[11px] leading-tight min-[980px]:grid-cols-3">
                             <p><span className="font-bold text-slate-500">Data:</span> <span className="text-slate-700">{formatDateMasked(String(item?.data_criacao || '').slice(0, 10))}</span></p>
                             <p><span className="font-bold text-slate-500">Hora:</span> <span className="text-slate-700">{item?.hora_criacao || '--:--'}</span></p>
                             <p><span className="font-bold text-slate-500">Assunto:</span> <span className="text-slate-700">{item?.assunto || item?.titulo || '--'}</span></p>

@@ -1036,18 +1036,18 @@ export default function FinancePage() {
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 pb-20">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800 tracking-tight uppercase flex items-center gap-2">
-            <Receipt className="text-[#3b597b]" size={24} />
-            Controle Financeiro Blindado
+    <div className="space-y-4 sm:space-y-8 animate-in fade-in duration-500 pb-10 sm:pb-20">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-2xl font-bold text-slate-800 tracking-tight uppercase flex items-center gap-2">
+            <Receipt className="text-[#3b597b] shrink-0" size={22} />
+            <span className="truncate">Controle Financeiro</span>
           </h1>
-          <p className="text-sm text-slate-500 mt-1 uppercase tracking-wider">
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5 sm:mt-1 uppercase tracking-wider">
             Fluxo de caixa consolidado com contas e cartoes da holding.
           </p>
         </div>
-        <div className="flex items-center gap-3 self-start md:self-auto">
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
           <BankImportPanel
             categories={categories}
             systemBalances={Object.fromEntries(sourceOptions.filter((source) => source.kind === "account" && source.accountId).map((source) => [source.accountId as string, source.amount]))}
@@ -1061,43 +1061,43 @@ export default function FinancePage() {
           <button
             onClick={handlePrintPdf}
             disabled={printing}
-            className="bg-white text-[#3b597b] border border-[#3b597b]/20 px-5 py-2.5 rounded-xl text-[10px] font-bold flex items-center gap-2 hover:bg-[#f3f7fb] transition-all uppercase tracking-widest"
+            className="bg-white text-[#3b597b] border border-[#3b597b]/20 px-3.5 sm:px-5 py-2.5 rounded-xl text-[10px] font-bold flex items-center gap-2 hover:bg-[#f3f7fb] transition-all uppercase tracking-widest"
           >
-            {printing ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />} Imprimir PDF
+            {printing ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />} PDF
           </button>
           <button
             onClick={openNewModal}
-            className="bg-[#3b597b] text-white px-5 py-2.5 rounded-xl text-[10px] font-bold flex items-center gap-2 hover:bg-[#2e4763] transition-all uppercase tracking-widest shadow-lg shadow-blue-900/10"
+            className="flex-1 sm:flex-none justify-center bg-[#3b597b] text-white px-4 sm:px-5 py-2.5 rounded-xl text-[10px] font-bold flex items-center gap-2 hover:bg-[#2e4763] transition-all uppercase tracking-widest shadow-lg shadow-blue-900/10"
           >
             <Plus size={14} /> Novo lancamento
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm">
           <p className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Receitas (Pagos)</p>
-          <h3 className="text-2xl font-bold text-emerald-600 tracking-tight mt-1">{formatCurrency(stats.revenue)}</h3>
+          <h3 className="text-xl sm:text-2xl font-bold text-emerald-600 tracking-tight mt-1">{formatCurrency(stats.revenue)}</h3>
         </div>
-        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm">
           <p className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Despesas (Pagos)</p>
-          <h3 className="text-2xl font-bold text-red-600 tracking-tight mt-1">{formatCurrency(stats.expenses)}</h3>
+          <h3 className="text-xl sm:text-2xl font-bold text-red-600 tracking-tight mt-1">{formatCurrency(stats.expenses)}</h3>
         </div>
-        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm">
           <p className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Saldo disponivel</p>
-          <h3 className="text-2xl font-bold text-slate-800 tracking-tight mt-1">{formatCurrency(stats.balance)}</h3>
+          <h3 className="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight mt-1">{formatCurrency(stats.balance)}</h3>
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="p-5 border-b border-slate-100 bg-slate-50/40 space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <button onClick={() => setActiveSection("records")} className={`text-[10px] px-4 py-1.5 rounded-full uppercase tracking-widest font-bold transition-all ${activeSection === "records" ? "bg-[#3b597b] text-white" : "text-slate-500 hover:text-slate-700"}`}>Tudo</button>
-            <button onClick={() => { setActiveSection("records"); setFilter("revenue"); }} className={`text-[10px] px-4 py-1.5 rounded-full uppercase tracking-widest font-bold transition-all ${activeSection === "records" && filter === "revenue" ? "bg-emerald-500 text-white" : "text-slate-500 hover:text-slate-700"}`}>Receitas</button>
-            <button onClick={() => { setActiveSection("records"); setFilter("expense"); }} className={`text-[10px] px-4 py-1.5 rounded-full uppercase tracking-widest font-bold transition-all ${activeSection === "records" && filter === "expense" ? "bg-red-500 text-white" : "text-slate-500 hover:text-slate-700"}`}>Despesas</button>
-            <button onClick={() => setActiveSection("payable")} className={`text-[10px] px-4 py-1.5 rounded-full uppercase tracking-widest font-bold transition-all ${activeSection === "payable" ? "bg-amber-500 text-white" : "text-slate-500 hover:text-slate-700"}`}>Contas a pagar</button>
-            <button onClick={() => setActiveSection("receivable")} className={`text-[10px] px-4 py-1.5 rounded-full uppercase tracking-widest font-bold transition-all ${activeSection === "receivable" ? "bg-emerald-500 text-white" : "text-slate-500 hover:text-slate-700"}`}>Contas a receber</button>
-            <button onClick={() => setActiveSection("fluxo")} className={`text-[10px] px-4 py-1.5 rounded-full uppercase tracking-widest font-bold transition-all ${activeSection === "fluxo" ? "bg-blue-500 text-white" : "text-slate-500 hover:text-slate-700"}`}>Fluxo de caixa</button>
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="p-3.5 sm:p-5 border-b border-slate-100 bg-slate-50/40 space-y-3">
+          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap">
+            <button onClick={() => setActiveSection("records")} className={`shrink-0 text-[10px] px-3.5 sm:px-4 py-1.5 rounded-full uppercase tracking-widest font-bold transition-all ${activeSection === "records" ? "bg-[#3b597b] text-white" : "text-slate-500 hover:text-slate-700"}`}>Tudo</button>
+            <button onClick={() => { setActiveSection("records"); setFilter("revenue"); }} className={`shrink-0 text-[10px] px-3.5 sm:px-4 py-1.5 rounded-full uppercase tracking-widest font-bold transition-all ${activeSection === "records" && filter === "revenue" ? "bg-emerald-500 text-white" : "text-slate-500 hover:text-slate-700"}`}>Receitas</button>
+            <button onClick={() => { setActiveSection("records"); setFilter("expense"); }} className={`shrink-0 text-[10px] px-3.5 sm:px-4 py-1.5 rounded-full uppercase tracking-widest font-bold transition-all ${activeSection === "records" && filter === "expense" ? "bg-red-500 text-white" : "text-slate-500 hover:text-slate-700"}`}>Despesas</button>
+            <button onClick={() => setActiveSection("payable")} className={`shrink-0 text-[10px] px-3.5 sm:px-4 py-1.5 rounded-full uppercase tracking-widest font-bold transition-all ${activeSection === "payable" ? "bg-amber-500 text-white" : "text-slate-500 hover:text-slate-700"}`}>Contas a pagar</button>
+            <button onClick={() => setActiveSection("receivable")} className={`shrink-0 text-[10px] px-3.5 sm:px-4 py-1.5 rounded-full uppercase tracking-widest font-bold transition-all ${activeSection === "receivable" ? "bg-emerald-500 text-white" : "text-slate-500 hover:text-slate-700"}`}>Contas a receber</button>
+            <button onClick={() => setActiveSection("fluxo")} className={`shrink-0 text-[10px] px-3.5 sm:px-4 py-1.5 rounded-full uppercase tracking-widest font-bold transition-all ${activeSection === "fluxo" ? "bg-blue-500 text-white" : "text-slate-500 hover:text-slate-700"}`}>Fluxo de caixa</button>
           </div>
 
           {activeSection === "records" && (
@@ -1161,11 +1161,11 @@ export default function FinancePage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4"><p className="text-[10px] uppercase tracking-widest font-black text-slate-500">Saldo inicial</p><p className={`mt-1 text-xl font-bold ${flowOpeningBalance >= 0 ? "text-emerald-600" : "text-red-600"}`}>{formatCurrency(flowOpeningBalance)}</p></div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4"><p className="text-[10px] uppercase tracking-widest font-black text-slate-500">Entrada</p><p className="mt-1 text-xl font-bold text-emerald-600">{formatCurrency(flowIncoming)}</p></div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4"><p className="text-[10px] uppercase tracking-widest font-black text-slate-500">Saida</p><p className="mt-1 text-xl font-bold text-red-600">{formatCurrency(flowOutgoing)}</p></div>
-                <div className="rounded-xl border border-slate-200 bg-blue-50 p-4"><p className="text-[10px] uppercase tracking-widest font-black text-blue-600">Saldo final</p><p className={`mt-1 text-xl font-bold ${flowClosingBalance >= 0 ? "text-emerald-600" : "text-red-600"}`}>{formatCurrency(flowClosingBalance)}</p></div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4"><p className="text-[10px] uppercase tracking-widest font-black text-slate-500">Saldo inicial</p><p className={`mt-1 text-base sm:text-xl font-bold ${flowOpeningBalance >= 0 ? "text-emerald-600" : "text-red-600"}`}>{formatCurrency(flowOpeningBalance)}</p></div>
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4"><p className="text-[10px] uppercase tracking-widest font-black text-slate-500">Entrada</p><p className="mt-1 text-base sm:text-xl font-bold text-emerald-600">{formatCurrency(flowIncoming)}</p></div>
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4"><p className="text-[10px] uppercase tracking-widest font-black text-slate-500">Saida</p><p className="mt-1 text-base sm:text-xl font-bold text-red-600">{formatCurrency(flowOutgoing)}</p></div>
+                <div className="rounded-xl border border-slate-200 bg-blue-50 p-3 sm:p-4"><p className="text-[10px] uppercase tracking-widest font-black text-blue-600">Saldo final</p><p className={`mt-1 text-base sm:text-xl font-bold ${flowClosingBalance >= 0 ? "text-emerald-600" : "text-red-600"}`}>{formatCurrency(flowClosingBalance)}</p></div>
               </div>
               {Math.abs(flowTransfers) >= 0.01 && (
                 <p className="text-xs text-slate-500">Transferências entre contas (fora de entradas e saídas): <b>{flowTransfers > 0 ? "+" : ""}{formatCurrency(flowTransfers)}</b></p>
@@ -1175,7 +1175,54 @@ export default function FinancePage() {
         </div>
 
         {activeSection === "records" && (
-          <div className="overflow-x-auto">
+          <>
+          <div className="divide-y divide-slate-100 md:hidden">
+            {loading ? (
+              <div className="px-4 py-10 text-center text-slate-400"><Loader2 className="animate-spin mx-auto" /></div>
+            ) : filteredRecords.length === 0 ? (
+              <div className="px-4 py-10 text-center text-slate-400 text-xs uppercase tracking-widest">Nenhum lancamento encontrado.</div>
+            ) : filteredRecords.map((record) => (
+              <div key={record.id} className="p-3.5 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-slate-800 leading-snug">{getDisplayDescription(record)}</p>
+                    <p className="text-[10px] uppercase tracking-wider font-bold text-slate-400 mt-0.5">
+                      {record.category || "Geral"} · {record.source_label || "Sem conta"}
+                    </p>
+                  </div>
+                  <p className={`shrink-0 text-sm font-black ${record.type === "revenue" ? "text-emerald-600" : "text-red-600"}`}>
+                    {record.type === "revenue" ? "+" : "-"} {formatCurrency(Number(record.value || 0))}
+                  </p>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                    <span>{formatDate(record.created_at)}</span>
+                    <span className={`inline-flex rounded-full px-2 py-0.5 text-[9px] font-black uppercase ${statusBadgeClass(record.status)}`}>
+                      {statusLabel(record.status)}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => openEditModal(record)}
+                      disabled={record.status === "paid" && !canManagePaidRecords}
+                      aria-label="Editar lançamento"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-700 disabled:opacity-50"
+                    ><Pencil size={14} /></button>
+                    {record.status === "pending" && (
+                      <button onClick={() => openSettleModal(record)} aria-label="Baixar lançamento" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700"><CheckCircle2 size={14} /></button>
+                    )}
+                    <button
+                      onClick={() => handleDelete(record)}
+                      disabled={record.status === "paid" && !canManagePaidRecords}
+                      aria-label="Excluir lançamento"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-400 hover:text-red-600 disabled:opacity-50"
+                    ><Trash2 size={14} /></button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full min-w-[980px] table-fixed text-left">
               <colgroup>
                 <col className="w-[15%]" />
@@ -1241,11 +1288,32 @@ export default function FinancePage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
 
         {activeSection === "payable" && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
+          <>
+          <div className="divide-y divide-slate-100 md:hidden">
+            {loading ? (
+              <div className="px-4 py-10 text-center text-slate-400"><Loader2 className="animate-spin mx-auto" /></div>
+            ) : openRecords.filter((record) => record.type === "expense").length === 0 ? (
+              <div className="px-4 py-10 text-center text-slate-400 text-xs uppercase tracking-widest">Nenhuma conta a pagar para o periodo.</div>
+            ) : openRecords.filter((record) => record.type === "expense").map((record) => (
+              <div key={record.id} className="p-3.5 flex items-center justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-slate-800 truncate">{getDisplayDescription(record)}</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">{formatDate(record.created_at)} · {record.source_label || "Sem conta"}</p>
+                  <p className="text-[10px] font-bold uppercase text-slate-400">{record.category || "Geral"}</p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <p className="text-sm font-black text-red-600">- {formatCurrency(Number(record.value || 0))}</p>
+                  <button onClick={() => openSettleModal(record)} aria-label="Baixar lançamento" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700"><CheckCircle2 size={15} /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left">
               <thead>
                 <tr className="text-[10px] text-slate-400 uppercase tracking-[0.2em] font-black border-b border-slate-50 bg-slate-50/50">
                   <th className="px-6 py-3">Data</th>
@@ -1276,11 +1344,32 @@ export default function FinancePage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
 
         {activeSection === "receivable" && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
+          <>
+          <div className="divide-y divide-slate-100 md:hidden">
+            {loading ? (
+              <div className="px-4 py-10 text-center text-slate-400"><Loader2 className="animate-spin mx-auto" /></div>
+            ) : openRecords.filter((record) => record.type === "revenue").length === 0 ? (
+              <div className="px-4 py-10 text-center text-slate-400 text-xs uppercase tracking-widest">Nenhuma conta a receber para o periodo.</div>
+            ) : openRecords.filter((record) => record.type === "revenue").map((record) => (
+              <div key={record.id} className="p-3.5 flex items-center justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-slate-800 truncate">{getDisplayDescription(record)}</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">{formatDate(record.created_at)} · {record.source_label || "Sem conta"}</p>
+                  <p className="text-[10px] font-bold uppercase text-slate-400">{record.category || "Geral"}</p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <p className="text-sm font-black text-emerald-600">+ {formatCurrency(Number(record.value || 0))}</p>
+                  <button onClick={() => openSettleModal(record)} aria-label="Baixar lançamento" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700"><CheckCircle2 size={15} /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left">
               <thead>
                 <tr className="text-[10px] text-slate-400 uppercase tracking-[0.2em] font-black border-b border-slate-50 bg-slate-50/50">
                   <th className="px-6 py-3">Data</th>
@@ -1311,11 +1400,38 @@ export default function FinancePage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
 
         {activeSection === "fluxo" && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
+          <>
+          <div className="divide-y divide-slate-100 md:hidden">
+            <div className="p-3.5 bg-slate-50/70 flex items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold text-slate-700">Saldo inicial</p>
+                <p className="text-[10px] text-slate-500">{sourceLabelSummary}</p>
+              </div>
+              <p className={`text-sm font-black ${flowOpeningBalance >= 0 ? "text-emerald-600" : "text-red-600"}`}>{formatCurrency(flowOpeningBalance)}</p>
+            </div>
+            {flowRows.length ? flowRows.map(({ record, running }) => (
+              <div key={record.id} className="p-3.5 space-y-1">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-sm font-semibold text-slate-800 leading-snug min-w-0 flex-1">{getDisplayDescription(record)}</p>
+                  <p className={`shrink-0 text-sm font-black ${record.type === "revenue" ? "text-emerald-600" : "text-red-600"}`}>
+                    {record.type === "revenue" ? "+" : "-"} {formatCurrency(Number(record.value || 0))}
+                  </p>
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-slate-500">
+                  <span>{formatDate(record.created_at)} · {record.source_label || "Sem conta"}</span>
+                  <span className={`font-bold ${running >= 0 ? "text-emerald-600" : "text-red-600"}`}>Saldo: {formatCurrency(running)}</span>
+                </div>
+              </div>
+            )) : (
+              <div className="px-4 py-10 text-center text-slate-400 text-xs uppercase tracking-widest">Nenhum lancamento efetivado no periodo.</div>
+            )}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left">
               <thead>
                 <tr className="text-[10px] text-slate-400 uppercase tracking-[0.2em] font-black border-b border-slate-50 bg-slate-50/50">
                   <th className="px-6 py-3">Data</th>
@@ -1350,18 +1466,19 @@ export default function FinancePage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-[110] bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl border border-slate-200 overflow-hidden">
-            <div className="p-5 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between">
+        <div className="fixed inset-0 z-[170] bg-black/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-2xl sm:rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90dvh] flex flex-col border border-slate-200 overflow-hidden pb-safe">
+            <div className="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between shrink-0">
               <h2 className="text-xs font-black uppercase tracking-widest text-slate-800">{editingRecord ? "Editar lancamento" : "Novo lancamento"}</h2>
-              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-700"><X size={16} /></button>
+              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-700 p-1"><X size={18} /></button>
             </div>
 
-            <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto">
               <div>
                 <label className="block text-[10px] uppercase tracking-widest font-black text-slate-500 mb-1">Tipo</label>
                 <div className="flex rounded-lg border border-slate-200 overflow-hidden">
@@ -1526,14 +1643,14 @@ export default function FinancePage() {
       )}
 
       {isSettleModalOpen && settleRecord && (
-        <div className="fixed inset-0 z-[110] bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl border border-slate-200 overflow-hidden">
-            <div className="p-5 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between">
+        <div className="fixed inset-0 z-[170] bg-black/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-2xl sm:rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90dvh] flex flex-col border border-slate-200 overflow-hidden pb-safe">
+            <div className="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between shrink-0">
               <h2 className="text-xs font-black uppercase tracking-widest text-slate-800">Baixar lancamento</h2>
-              <button onClick={() => setIsSettleModalOpen(false)} className="text-slate-400 hover:text-slate-700"><X size={16} /></button>
+              <button onClick={() => setIsSettleModalOpen(false)} className="text-slate-400 hover:text-slate-700 p-1"><X size={18} /></button>
             </div>
 
-            <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto">
               <div className="md:col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
                 <p className="text-sm font-semibold text-slate-800">{getDisplayDescription(settleRecord)}</p>
                 <p className="text-xs text-slate-500 mt-1">Valor original: {formatCurrency(Number(settleRecord.value || 0))}</p>
